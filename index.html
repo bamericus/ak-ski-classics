@@ -44,6 +44,7 @@ main{display:block}
 .ctl button{width:44px;height:44px;border:0;border-radius:6px;background:var(--bg);color:var(--ink);font-size:22px;font-weight:600;box-shadow:0 1px 4px #0005}
 #jump{position:absolute;left:12px;top:12px;height:44px;max-width:calc(100% - 80px);border:0;border-radius:6px;padding:0 10px;background:var(--bg);box-shadow:0 1px 4px #0005;font-weight:600}
 #banner{position:absolute;left:12px;right:12px;bottom:12px;background:var(--pick);color:#10262e;border-radius:6px;padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600}
+#ctx{position:absolute;z-index:4;background:var(--bg);color:var(--ink);border:0;box-shadow:0 2px 10px #0007;white-space:nowrap}#ctx[hidden]{display:none}
 #banner[hidden]{display:none}#banner .btn{border-color:#10262e}
 #key{position:absolute;left:12px;bottom:10px;background:var(--bg);border-radius:4px;padding:3px 8px;font-size:13px;pointer-events:none}
 @media(min-width:880px){
@@ -61,6 +62,7 @@ main{display:block}
  <select id="jump" aria-label="Zoom to a region"></select>
  <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div>
  <div id="key" role="status" hidden></div>
+ <button class="btn" id="ctx" type="button" hidden>Add a line here</button>
  <div id="banner" hidden><span>Click the map where the line is</span><button class="btn" id="cancelpick">Cancel</button></div>
 </div>
 <style>
@@ -90,7 +92,7 @@ textarea.in{min-height:110px}
 </style>
 <section id="panel" aria-label="Lines and votes">
  <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My top 10 <b id="cnt">0</b></button><button role="tab" data-t="res">Poll results</button><button role="tab" data-t="about">About</button></nav>
- <div class="tab" id="t-lines"><div class="find"><input class="in" id="q" type="search" placeholder="Search lines" aria-label="Search lines"></div><div id="list"><p class="mute">Loading lines…</p></div>
+ <div class="tab" id="t-lines"><div class="find"><input class="in" id="q" type="search" placeholder="Search lines" aria-label="Search lines"></div><div id="list"><p class="mute">Loading lines…</p></div><button class="btn" id="newline" type="button" style="margin-top:20px">Not listed? Add a new line</button>
   <p class="sm mute" style="margin-top:28px">Shoreline: GSHHG. Peak positions: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Topo lines and shading were produced using Copernicus WorldDEM-90 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></div>
 <style>
 #top{list-style:none;padding:0;margin:14px 0}
@@ -255,6 +257,12 @@ for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{ptr.delete(e.
 box.addEventListener('click',e=>{if(!picking||moved||e.target.closest('.ctl,#jump,#banner'))return;const r=box.getBoundingClientRect(),[la,lo]=toLL(view.x+(e.clientX-r.left-W/2)/view.s,view.y+(e.clientY-r.top-H/2)/view.s);$('f-loc').value=la.toFixed(4)+', '+lo.toFixed(4);locNote();setPick(false);snap()},true);
 box.addEventListener('wheel',e=>{if(innerWidth<880&&!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=box.getBoundingClientRect();zoom(Math.exp(-Math.max(-80,Math.min(80,e.deltaY))*.004),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 box.addEventListener('keydown',e=>{if(e.target!==box)return;const d=70/view.s,m={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[e.key];if(m){view.x+=m[0];view.y+=m[1];draw();e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(1.5);else if(e.key==='-')zoom(1/1.5)});
+// right-click the map (press and hold on Android) to add a line at that spot
+let spot='';const ctx=$('ctx'),noCtx=()=>{ctx.hidden=true};
+box.addEventListener('contextmenu',e=>{if(e.target.closest('.ctl,#jump,#banner'))return;e.preventDefault();noCtx();if(picking||e.target===ctx)return;const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,[la,lo]=toLL(view.x+(x-W/2)/view.s,view.y+(y-H/2)/view.s);if(!okLL(la,lo))return;
+ spot=la.toFixed(5)+', '+lo.toFixed(5);ctx.hidden=false;ctx.style.left=Math.max(4,Math.min(x,W-ctx.offsetWidth-4))+'px';ctx.style.top=Math.max(4,Math.min(y,H-ctx.offsetHeight-4))+'px';ctx.focus({preventScroll:true})});
+ctx.addEventListener('pointerdown',e=>e.stopPropagation());ctx.onclick=()=>{noCtx();startAdd('',spot)};
+addEventListener('pointerdown',noCtx);box.addEventListener('wheel',noCtx,{passive:true});addEventListener('keydown',e=>{if(e.key==='Escape'&&!ctx.hidden){noCtx();box.focus({preventScroll:true})}});
 function setPick(b){picking=b;$('banner').hidden=!b;box.classList.toggle('pickmode',b);$('pins').style.visibility=b?'hidden':''}
 $('pickbtn').onclick=()=>{setPick(true);box.focus({preventScroll:true})};$('cancelpick').onclick=()=>setPick(false);
 let first=true;const ro=new ResizeObserver(()=>{W=box.clientWidth;H=box.clientHeight;const r=Math.min(2,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;if(first&&W){first=false;fit(HOME,true)}paint()});
@@ -269,17 +277,20 @@ const names=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a.at(
 // "note" in lines.json is for our records and isn't shown; "lists" is. For lines visitors add, note is their own reason, so it is shown
 function card(l){const at=l.at;return`<div class="more">${l.who?.length?`<p>Nominated by ${esc(names(l.who))}${l.later?'':' on Facebook'}.</p>`:l.mine?`<p>Nominated by ${esc(l.from)}.</p>`:''}${(l.mine?l.note:l.lists)?`<p>${esc(l.mine?l.note:l.lists)}</p>`:''}${l.reports.length?`<ul>${l.reports.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`:`<p>No trip report linked yet. <a href="https://www.google.com/search?q=${encodeURIComponent(l.name+' ski Alaska trip report')}" target="_blank" rel="noopener">Search for one</a></p>`}
  ${repForm(l)}<div class="acts">${at?`<a href="https://caltopo.com/map.html#ll=${+at[0]},${+at[1]}&z=13&b=mbt" target="_blank" rel="noopener" style="padding:6px 0">Open in CalTopo</a>`:'<span class="mute" style="padding:6px 0">Not on the map yet</span>'}${rep?.id===l.id&&!rep.done?'':`<button data-info="${esc(l.id)}">Add a report</button>`}${subsList().filter(i=>(i.kind==='line'?i.id:i.line)===l.id&&i.by==='local'&&i.kind==='line').map(i=>`<button data-del="${esc(i.id)}">Remove this line</button>`).join('')}</div></div>`}
+const newLabel=(q,n)=>q&&!n?`Add "${q}" as a new line`:'Not listed? Add a new line';
 function list(){
  const q=$('q').value.trim().toLowerCase(),show=CAT.filter(l=>!q||(l.name+' '+l.region).toLowerCase().includes(q));let h='',r='';
  for(const l of show){if(l.region!==r){r=l.region;h+=`<h3>${esc(r)}</h3>`}
   const k=picks.indexOf(l.id),bits=l.at?[]:['needs a pin'];
   h+=`<div class="row" id="r-${esc(l.id)}"><div><button class="nm" data-sel="${esc(l.id)}" aria-expanded="${l.id===sel}">${esc(l.name)}${bits.length?`<small>${bits.join(', ')}</small>`:''}</button><button class="add" data-add="${esc(l.id)}" aria-pressed="${k>=0}" aria-label="${k>=0?'Remove '+esc(l.name)+' from':'Add '+esc(l.name)+' to'} my top 10"><i>${k>=0?k+1:'+'}</i></button></div>${l.id===sel?card(l):''}</div>`}
- const f=document.activeElement,at=f?.id==='r-url'?f.selectionStart:-1;$('list').innerHTML=h||'<p class="mute" style="margin-top:16px">No lines match. You can add it under "My top 10".</p>';if(at>=0){$('r-url')?.focus({preventScroll:true});$('r-url')?.setSelectionRange?.(at,at)}
+ $('newline').textContent=newLabel($('q').value.trim(),show.length);
+ const f=document.activeElement,at=f?.id==='r-url'?f.selectionStart:-1;$('list').innerHTML=h||'<p class="mute" style="margin-top:16px">No lines match.</p>';if(at>=0){$('r-url')?.focus({preventScroll:true});$('r-url')?.setSelectionRange?.(at,at)}
 }
 $('list').addEventListener('input',e=>{if(e.target.id==='r-url'&&rep)rep.url=e.target.value});
 $('list').addEventListener('submit',e=>{e.preventDefault();if(rep&&!rep.busy)sendReport()});
 // centers a line's row and details in the visible part of the list, below the sticky tabs (and the map, on phones)
-function toRow(id){const r=$('r-'+id);if(!r)return;const wide=innerWidth>=880,p=$('panel'),b=p.getBoundingClientRect(),top=(wide?b.top:box.offsetHeight)+document.querySelector('nav').offsetHeight,bot=wide?b.bottom:innerHeight,q=r.getBoundingClientRect();(wide?p:window).scrollBy({top:q.top-top-Math.max(8,(bot-top-q.height)/2),behavior:'instant'})}
+const toRow=id=>center($('r-'+id));
+function center(r){if(!r)return;const wide=innerWidth>=880,p=$('panel'),b=p.getBoundingClientRect(),top=(wide?b.top:box.offsetHeight)+document.querySelector('nav').offsetHeight,bot=wide?b.bottom:innerHeight,q=r.getBoundingClientRect();(wide?p:window).scrollBy({top:q.top-top-Math.max(8,(bot-top-q.height)/2),behavior:'instant'})}
 function pick(id,fromMap){rep=null;sel=sel===id&&!fromMap?null:id;if(fromMap){$('q').value='';show('lines')}list();draw();const l=BY[sel];if(!l)return;
  if(fromMap)toRow(id);
  else if(l.at){const[x,y]=toXY(...l.at);go(x,y,Math.max(view.s,.13))}}
@@ -312,9 +323,12 @@ function mine(){
 }
 function choose(){const q=$('pq').value.trim(),n=q.toLowerCase(),m=CAT.filter(l=>!n||(l.name+' '+l.region).toLowerCase().includes(n));
  $('plist').innerHTML=m.map(l=>{const k=picks.indexOf(l.id);return`<button class="p add-row" data-add="${esc(l.id)}" aria-pressed="${k>=0}"><span>${esc(l.name)}<small>${esc(l.region)}</small></span><span class="add" aria-pressed="${k>=0}" style="flex:none"><i>${k>=0?k+1:'+'}</i></span></button>`}).join('')||(BASE.length?'<p>Nothing on the list matches that.</p>':'');
- $('newbtn').textContent=q&&!m.length?`Add "${q}" as a new line`:'Not listed? Add a new line'}
+ $('newbtn').textContent=newLabel(q,m.length)}
 $('pq').oninput=()=>{choose();snap()};
 function openAdd(){if(!open)setOpen(true);$('addbox').hidden=false;$('finder').hidden=true;$('smsg').textContent=$('done').textContent='';if(!$('f-name').value)$('f-name').value=$('pq').value.trim();$('addbox').scrollIntoView({block:'nearest'});$('f-name').focus({preventScroll:true});snap()}
+// the same form, opened from the Lines tab (with the searched name) or from a spot on the map
+function startAdd(name,loc){if(!$('change').hidden)editing=true;show('mine');if(name)$('f-name').value=name;if(loc){$('f-loc').value=loc;locNote()}openAdd();center($('addbox'))}
+$('newline').onclick=()=>startAdd($('q').value.trim());
 const closeAdd=()=>setOpen(false);
 $('newbtn').onclick=()=>openAdd();$('closeadd').onclick=closeAdd;
 $('change').onclick=()=>{editing=true;changed();($('top').querySelector('button')||$('vname')).focus({preventScroll:true})};
