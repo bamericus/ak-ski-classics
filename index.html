@@ -127,7 +127,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
    <div><label>Location<span class="sm mute">Paste latitude and longitude, like 61.0797, -149.6505</span><input class="in" id="f-loc" maxlength="300" autocomplete="off"></label><p class="sm" id="locmsg" role="status" style="margin:6px 0 0"></p><button type="button" class="btn" id="pickbtn" style="margin-top:8px">Pick on the map</button></div>
    <label>Why it's a classic<span class="sm mute">Optional</span><textarea class="in" id="f-why" maxlength="400"></textarea></label>
    <div class="bar"><button class="btn go" id="send">Submit</button></div><p class="msg" id="smsg" role="status"></p></form></div></div><p class="msg" id="done" role="status"></p>
-  <label id="vbox" style="margin-bottom:14px">Your name<span class="sm mute">Optional. Shown with your votes on the Results tab.</span><input class="in" id="vname" maxlength="40" autocomplete="name"></label><div class="bar"><button class="btn go" id="save" type="button">Submit my votes</button><button class="btn" id="change" type="button" hidden>Change my ballot</button><button class="btn" id="undo" type="button" hidden>Cancel</button></div><p class="msg" id="mmsg" role="status"></p><p class="sm mute" id="vnote" style="margin-top:10px"></p>
+  <label id="vbox" style="margin-bottom:14px">Your name<span class="sm mute">Optional. Shown with your votes and any lines you add.</span><input class="in" id="vname" maxlength="40" autocomplete="name"></label><div class="bar"><button class="btn go" id="save" type="button">Submit my votes</button><button class="btn" id="change" type="button" hidden>Change my ballot</button><button class="btn" id="undo" type="button" hidden>Cancel</button></div><p class="msg" id="mmsg" role="status"></p><p class="sm mute" id="vnote" style="margin-top:10px"></p>
   </div>
  <div class="tab" id="t-res" hidden><div id="one" hidden><button class="btn" type="button" data-back="1">Back to results</button><h2 id="oneh" style="margin-top:18px"></h2><ul id="onel"></ul></div><div id="all"><h2 id="rh" tabindex="-1" style="outline:0">Results</h2><p class="mute" id="rs"></p><div id="rl" style="margin-top:12px"></div></div></div>
 </section></main>
@@ -161,7 +161,7 @@ function relief(){if(!G)return;frame++;const s=view.s,m=cx.getTransform(),px=(x,
 
 // ---- catalog: thread lines plus what visitors added
 let CAT=[],BY={};
-const subsList=()=>Object.entries(noms).flatMap(([u,d])=>(Array.isArray(d?.items)?d.items:[]).filter(i=>i&&typeof i.id==='string').map(i=>({...i,by:u}))).sort((a,b)=>(+a.at||0)-(+b.at||0));
+const subsList=()=>Object.entries(noms).flatMap(([u,d])=>(Array.isArray(d?.items)?d.items:[]).filter(i=>i&&typeof i.id==='string').map(i=>({...i,by:u,from:(u==='local'?myName():d.name)||'a visitor'}))).sort((a,b)=>(+a.at||0)-(+b.at||0));
 const okLL=(a,o)=>Number.isFinite(a)&&Number.isFinite(o)&&a>51&&a<72&&o>-180&&o<-129;
 const BADLOC='That location isn\'t in Alaska or couldn\'t be read. Try a format like 61.0797, -149.6505.';
 // reads decimal degrees, degrees-minutes-seconds and Google Maps links; returns [lat, lon] or null
@@ -181,10 +181,10 @@ function build(){
  CAT=BASE.map(l=>({...l,reports:[...(l.reports||[])]}));BY=Object.fromEntries(CAT.map(l=>[l.id,l]));
  for(const s of subsList()){
   let l;
-  if(s.kind==='line'&&s.name){if(BY[s.id])continue;l={id:s.id,name:tidy(s.name).slice(0,80),region:ORDER.includes(s.region)?s.region:'Region unclear',n:0,mine:1,note:String(s.why||'').slice(0,400),reports:[]};CAT.push(l);BY[l.id]=l}
+  if(s.kind==='line'&&s.name){if(BY[s.id])continue;l={id:s.id,name:tidy(s.name).slice(0,80),region:ORDER.includes(s.region)?s.region:'Region unclear',n:0,mine:1,from:s.from,note:String(s.why||'').slice(0,400),reports:[]};CAT.push(l);BY[l.id]=l}
   else l=BY[s.line];
   if(!l)continue;
-  if(okUrl(s.url))l.reports.push([(()=>{try{return new URL(s.url).hostname.replace(/^www\./,'')}catch{return 'Report'}})()+', added by a visitor',s.url]);
+  if(okUrl(s.url))l.reports.push([(()=>{try{return new URL(s.url).hostname.replace(/^www\./,'')}catch{return 'Report'}})()+', added by '+s.from,s.url]);
   if(okLL(s.lat,s.lon)&&(!l.at||l.approx)){l.at=[s.lat,s.lon];l.approx=1;if(l.mine||l.region==='Region unclear')l.region=regionOf(s.lat,s.lon)}
  }
  CAT.sort((a,b)=>ORDER.indexOf(a.region)-ORDER.indexOf(b.region)||b.n-a.n||a.name.localeCompare(b.name));
@@ -265,7 +265,7 @@ function card(l){const at=l.at;return`<div class="more">${l.who?.length?`<p>Nomi
 function list(){
  const q=$('q').value.trim().toLowerCase(),show=CAT.filter(l=>!q||(l.name+' '+l.region).toLowerCase().includes(q));let h='',r='';
  for(const l of show){if(l.region!==r){r=l.region;h+=`<h3>${esc(r)}</h3>`}
-  const k=picks.indexOf(l.id),bits=[l.mine?'Added by a visitor':plural(l.n,'nomination')];if(l.reports.length)bits.push(plural(l.reports.length,'report'));if(!l.at)bits.push('needs a pin');
+  const k=picks.indexOf(l.id),bits=[l.mine?'Added by '+esc(l.from):plural(l.n,'nomination')];if(l.reports.length)bits.push(plural(l.reports.length,'report'));if(!l.at)bits.push('needs a pin');
   h+=`<div class="row" id="r-${esc(l.id)}"><div><button class="nm" data-sel="${esc(l.id)}" aria-expanded="${l.id===sel}">${esc(l.name)}<small>${bits.join(', ')}</small></button><button class="add" data-add="${esc(l.id)}" aria-pressed="${k>=0}" aria-label="${k>=0?'Remove '+esc(l.name)+' from':'Add '+esc(l.name)+' to'} my top 10"><i>${k>=0?k+1:'+'}</i></button></div>${l.id===sel?card(l):''}</div>`}
  const f=document.activeElement,at=f?.id==='r-url'?f.selectionStart:-1;$('list').innerHTML=h||'<p class="mute" style="margin-top:16px">No lines match. You can add it under "My top 10".</p>';if(at>=0){$('r-url')?.focus({preventScroll:true});$('r-url')?.setSelectionRange?.(at,at)}
 }
@@ -364,6 +364,7 @@ function read(rows){const ids={},noms={},ballots={},one=(s,n)=>String(s).replace
   if(f['new line']){const name=one(f['new line'],80),k=norm(name);if(!k||ids[k])continue;const i={id:slugId(name),kind:'line',name},p=parseLL(f.location||'');if(p)[i.lat,i.lon]=p;if(okUrl(f.report||''))i.url=f.report;if(f.why)i.why=one(f.why,400);ids[k]=i.id;put(r.key,i)}
   else if(f['trip report for']){const line=ids[norm(f['trip report for'])],u=f.link||'',id='r-'+line+u;if(line&&okUrl(u)&&!seen.has(id)){seen.add(id);put(r.key,{id,kind:'info',line,url:u})}}}
  for(const r of rows){const p=[...new Set(String(r.top||'').split('\n').map(l=>ids[norm(l)]||ids[norm(l.replace(/^\s*\d+[.)]\s+/,''))]).filter(Boolean))].slice(0,10);if(p.length)ballots[r.key]={name:one(r.name||'',40),picks:p}}
+ for(const r of rows){const n=one(r.name||'',40);if(n&&noms[r.key])noms[r.key].name=n}
  return{ballots,noms}}
 const slugId=n=>'u-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const addText=a=>['New line: '+a.name,a.lat&&`Location: ${a.lat}, ${a.lon}`,a.url&&'Report: '+a.url,a.why&&'Why: '+a.why].filter(Boolean).join('\n');
