@@ -92,13 +92,14 @@ textarea.in{min-height:110px}
 </style>
 <section id="panel" aria-label="Lines and votes">
  <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My top 10 <b id="cnt">0</b></button><button role="tab" data-t="res">Poll results</button><button role="tab" data-t="about">About</button></nav>
- <div class="tab" id="t-lines"><div class="find"><input class="in" id="q" type="search" placeholder="Search lines" aria-label="Search lines"></div><div id="list"><p class="mute">Loading lines…</p></div><button class="btn" id="newline" type="button" style="margin-top:20px">Not listed? Add a new line</button>
+ <div class="tab" id="t-lines"><div class="find"><input class="in" id="q" type="search" placeholder="Search lines" aria-label="Search lines"></div><div id="list"><p class="mute">Loading lines…</p></div><button class="btn" id="newline" type="button" style="margin-top:20px">Not listed? Add a new line</button><div id="addhost" hidden></div>
   <p class="sm mute" style="margin-top:28px">Shoreline: GSHHG. Peak positions: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Topo lines and shading were produced using Copernicus WorldDEM-90 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></div>
 <style>
 #top{list-style:none;padding:0;margin:14px 0}
 #top .n{font-size:22px;font-weight:800;line-height:1}
 [hidden]{display:none!important}
 #top li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;border-top:1px solid var(--rule);min-height:46px}#top .mt{color:var(--mute)}#top .mt .n{font-weight:400}
+#addhost{background:var(--fill);margin:20px -18px 0;padding:14px 18px 18px}
 #chooser{grid-column:1/-1;background:var(--fill);margin:0 -18px;padding:14px 18px 18px;color:var(--ink)}#chooser[hidden],#finder[hidden],#addbox[hidden]{display:none}
 #finder{display:grid;gap:10px;justify-items:start}#plist{width:100%;max-height:320px;overflow-y:auto;background:var(--bg);border-radius:6px;padding:0 12px}#plist .p:first-child{border-top:0}
 #top .mt>.add{grid-column:2;margin-left:-8px;color:var(--ink)}
@@ -129,13 +130,15 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
    <label>Trip report link<span class="sm mute">Optional. Must start with https://</span><input class="in" id="f-url" type="url" maxlength="500" inputmode="url"></label>
    <div><label>Location<span class="sm mute">Paste latitude and longitude, like 61.0797, -149.6505</span><input class="in" id="f-loc" maxlength="300" autocomplete="off"></label><p class="sm" id="locmsg" role="status" style="margin:6px 0 0"></p><button type="button" class="btn" id="pickbtn" style="margin-top:8px">Pick on the map</button></div>
    <label>Why it's a classic<span class="sm mute">Optional</span><textarea class="in" id="f-why" maxlength="400"></textarea></label>
+   <label>Your name<span class="sm mute">Optional. Shown with the line.</span><input class="in" id="f-by" maxlength="40" autocomplete="name"></label>
    <div class="bar"><button class="btn go" id="send">Submit</button></div><p class="msg" id="smsg" role="status"></p></form></div></div><p class="msg" id="done" role="status"></p>
-  <label id="vbox" style="margin-bottom:14px">Your name<span class="sm mute">Optional. Shown with your votes and any lines you add.</span><input class="in" id="vname" maxlength="40" autocomplete="name"></label><div class="bar"><button class="btn go" id="save" type="button">Submit my votes</button><button class="btn" id="change" type="button" hidden>Change my ballot</button><button class="btn" id="undo" type="button" hidden>Cancel</button></div><p class="msg" id="mmsg" role="status"></p><p class="sm mute" id="vnote" style="margin-top:10px"></p>
+  <label id="vbox" style="margin-bottom:14px">Your name<span class="sm mute">Optional. Shown with your votes.</span><input class="in" id="vname" maxlength="40" autocomplete="name"></label><div class="bar"><button class="btn go" id="save" type="button">Submit my votes</button><button class="btn" id="change" type="button" hidden>Change my ballot</button><button class="btn" id="undo" type="button" hidden>Cancel</button></div><p class="msg" id="mmsg" role="status"></p><p class="sm mute" id="vnote" style="margin-top:10px"></p>
   </div>
  <div class="tab" id="t-res" hidden><div id="one" hidden><button class="btn" type="button" data-back="1">Back to results</button><h2 id="oneh" style="margin-top:18px"></h2><ul id="onel"></ul></div><div id="all"><h2 id="rh" tabindex="-1" style="outline:0">Results</h2><p class="mute" id="rs"></p><div id="rl" style="margin-top:12px"></div></div></div>
- <div class="tab" id="t-about" hidden><h2>What is a Classic?</h2><p>Roper and Steck (1979) defined Classics as meeting the following criteria:</p><ol style="margin:6px 0 0;padding-left:24px"><li>appear striking from afar,</li><li>have a noteworthy history, and</li><li>offer climbing/skiing of excellent quality.</li></ol>
+ <div class="tab" id="t-about" hidden><h2>How to use this page</h2><ul style="margin:6px 0 0;padding-left:20px;display:grid;gap:8px"><li>Click a red dot or a name in the list to see who nominated a line and read trip reports. Numbered dots are several lines close together, so click to zoom in.</li><li>Click + to add a line to your top 10, then submit your votes under "My top 10." Order doesn't matter, and you can change your ballot later from the same browser.</li><li>Line missing? Right-click the map, or use the button at the bottom of the Lines tab. You don't need to vote, and it shows up for everyone right away.</li><li>Have a trip report? Open the line and choose "Add a report."</li></ul>
+  <h2 style="margin-top:36px">What is a Classic?</h2><p>In <i>Fifty Classic Climbs of North America</i>, Roper and Steck (1979) defined Classics as meeting the following criteria:</p><ol style="margin:6px 0 0;padding-left:24px"><li>appear striking from afar,</li><li>have a noteworthy history, and</li><li>offer climbing/skiing of excellent quality.</li></ol>
   <p style="margin-top:20px">The website was made by Ben Americus using comments from a great <a href="https://www.facebook.com/groups/583971298332539/permalink/2255306161199036/" target="_blank" rel="noopener">2019 Facebook thread</a>.</p>
-  <h2 style="margin-top:36px">Comments</h2><form id="cf" novalidate><label>Your name<span class="sm mute">Optional</span><input class="in" id="c-name" maxlength="40" autocomplete="name"></label><label>Comment<textarea class="in" id="c-text" maxlength="1000"></textarea></label><div class="bar"><button class="btn go" id="c-go">Post comment</button></div><p class="msg" id="cmsg" role="status" style="margin:0"></p></form><div id="cl" style="margin-top:20px"></div></div>
+  <h2 style="margin-top:36px">Comments</h2><p>Is a pin in the wrong place, or would you like your name removed? Leave a comment below.</p><form id="cf" novalidate><label>Your name<span class="sm mute">Optional</span><input class="in" id="c-name" maxlength="40" autocomplete="name"></label><label>Comment<textarea class="in" id="c-text" maxlength="1000"></textarea></label><div class="bar"><button class="btn go" id="c-go">Post comment</button></div><p class="msg" id="cmsg" role="status" style="margin:0"></p></form><div id="cl" style="margin-top:20px"></div></div>
 </section></main>
 <script>
 {
@@ -275,7 +278,8 @@ const repForm=l=>rep?.id!==l.id?'':rep.done?'<p role="status"><b>Report added. T
 // "later" in lines.json marks lines nominated after the Facebook thread
 const names=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 // "note" in lines.json is for our records and isn't shown; "lists" is. For lines visitors add, note is their own reason, so it is shown
-function card(l){const at=l.at;return`<div class="more">${l.who?.length?`<p>Nominated by ${esc(names(l.who))}${l.later?'':' on Facebook'}.</p>`:l.mine?`<p>Nominated by ${esc(l.from)}.</p>`:''}${(l.mine?l.note:l.lists)?`<p>${esc(l.mine?l.note:l.lists)}</p>`:''}${l.reports.length?`<ul>${l.reports.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`:`<p>No trip report linked yet. <a href="https://www.google.com/search?q=${encodeURIComponent(l.name+' ski Alaska trip report')}" target="_blank" rel="noopener">Search for one</a></p>`}
+let added=null;
+function card(l){const at=l.at;return`<div class="more">${l.id===added?'<p role="status"><b>Line added. Thank you.</b></p>':''}${l.who?.length?`<p>Nominated by ${esc(names(l.who))}${l.later?'':' on Facebook'}.</p>`:l.mine?`<p>Nominated by ${esc(l.from)}.</p>`:''}${(l.mine?l.note:l.lists)?`<p>${esc(l.mine?l.note:l.lists)}</p>`:''}${l.reports.length?`<ul>${l.reports.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`:`<p>No trip report linked yet. <a href="https://www.google.com/search?q=${encodeURIComponent(l.name+' ski Alaska trip report')}" target="_blank" rel="noopener">Search for one</a></p>`}
  ${repForm(l)}<div class="acts">${at?`<a href="https://caltopo.com/map.html#ll=${+at[0]},${+at[1]}&z=13&b=mbt" target="_blank" rel="noopener" style="padding:6px 0">Open in CalTopo</a>`:'<span class="mute" style="padding:6px 0">Not on the map yet</span>'}${rep?.id===l.id&&!rep.done?'':`<button data-info="${esc(l.id)}">Add a report</button>`}${subsList().filter(i=>(i.kind==='line'?i.id:i.line)===l.id&&i.by==='local'&&i.kind==='line').map(i=>`<button data-del="${esc(i.id)}">Remove this line</button>`).join('')}</div></div>`}
 const newLabel=(q,n)=>q&&!n?`Add "${q}" as a new line`:'Not listed? Add a new line';
 function list(){
@@ -291,7 +295,7 @@ $('list').addEventListener('submit',e=>{e.preventDefault();if(rep&&!rep.busy)sen
 // centers a line's row and details in the visible part of the list, below the sticky tabs (and the map, on phones)
 const toRow=id=>center($('r-'+id));
 function center(r){if(!r)return;const wide=innerWidth>=880,p=$('panel'),b=p.getBoundingClientRect(),top=(wide?b.top:box.offsetHeight)+document.querySelector('nav').offsetHeight,bot=wide?b.bottom:innerHeight,q=r.getBoundingClientRect();(wide?p:window).scrollBy({top:q.top-top-Math.max(8,(bot-top-q.height)/2),behavior:'instant'})}
-function pick(id,fromMap){rep=null;sel=sel===id&&!fromMap?null:id;if(fromMap){$('q').value='';show('lines')}list();draw();const l=BY[sel];if(!l)return;
+function pick(id,fromMap){rep=added=null;sel=sel===id&&!fromMap?null:id;if(fromMap){$('q').value='';show('lines')}list();draw();const l=BY[sel];if(!l)return;
  if(fromMap)toRow(id);
  else if(l.at){const[x,y]=toXY(...l.at);go(x,y,Math.max(view.s,.13))}}
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -313,7 +317,7 @@ function changed(m=''){store.set('akl-picks',picks);$('mmsg').textContent=m;mine
 function toggle(id){const i=picks.indexOf(id);if(i>=0)picks.splice(i,1);else if(picks.length>=10){show('mine');changed('You already have 10. Remove one first.');return}else picks.push(id);changed()}
 // the search and add box opens inside the next empty row
 let open=false,topHtml='';
-function setOpen(b,focus){open=b;if(!b){$('addbox').hidden=true;$('finder').hidden=false;$('pq').value='';if(picking)setPick(false)}mine();$('chooser').hidden=!b;if(b&&focus){$('done').textContent=$('mmsg').textContent='';$('pq').focus({preventScroll:true});const li=$('chooser').parentNode,nav=document.querySelector('nav');for(let i=0;i<2;i++){const a=li.getBoundingClientRect(),d=a.top-nav.getBoundingClientRect().bottom;if(d<0||a.bottom>innerHeight)innerWidth>=880?$('panel').scrollTop+=d:scrollBy(0,d)}}snap()}
+function setOpen(b,focus){open=b;if(!b){home(false);$('addbox').hidden=true;$('finder').hidden=false;$('pq').value='';if(picking)setPick(false)}mine();$('chooser').hidden=!b;if(b&&focus){$('done').textContent=$('mmsg').textContent='';$('pq').focus({preventScroll:true});const li=$('chooser').parentNode,nav=document.querySelector('nav');for(let i=0;i<2;i++){const a=li.getBoundingClientRect(),d=a.top-nav.getBoundingClientRect().bottom;if(d<0||a.bottom>innerHeight)innerWidth>=880?$('panel').scrollTop+=d:scrollBy(0,d)}}snap()}
 function mine(){
  $('cnt').textContent=picks.length;
  const sent=!!savedPicks?.length,locked=sent&&!editing&&!dirty();const first=picks.length,h=Array.from({length:Math.max(10,picks.length)},(_,i)=>{const p=picks[i],shut=open&&i===first;if(!p)return`<li class="mt"><span class="n">${i+1}</span>${locked?'':`<button class="add" data-open="1" aria-expanded="${shut}" aria-label="${shut?'Close search':'Add a line in spot '+(i+1)}"><i>${shut?'&#10005;':'+'}</i></button>`}</li>`;const n=esc(BY[p]?BY[p].name:'Removed line');return`<li><span class="n">${i+1}</span><b>${n}</b>${locked?'':`<span class="mv"><button data-add="${esc(p)}" aria-label="Remove ${n}">&#10005;</button></span>`}</li>`}).join('');
@@ -325,9 +329,12 @@ function choose(){const q=$('pq').value.trim(),n=q.toLowerCase(),m=CAT.filter(l=
  $('plist').innerHTML=m.map(l=>{const k=picks.indexOf(l.id);return`<button class="p add-row" data-add="${esc(l.id)}" aria-pressed="${k>=0}"><span>${esc(l.name)}<small>${esc(l.region)}</small></span><span class="add" aria-pressed="${k>=0}" style="flex:none"><i>${k>=0?k+1:'+'}</i></span></button>`}).join('')||(BASE.length?'<p>Nothing on the list matches that.</p>':'');
  $('newbtn').textContent=newLabel(q,m.length)}
 $('pq').oninput=()=>{choose();snap()};
-function openAdd(){if(!open)setOpen(true);$('addbox').hidden=false;$('finder').hidden=true;$('smsg').textContent=$('done').textContent='';if(!$('f-name').value)$('f-name').value=$('pq').value.trim();$('addbox').scrollIntoView({block:'nearest'});$('f-name').focus({preventScroll:true});snap()}
-// the same form, opened from the Lines tab (with the searched name) or from a spot on the map
-function startAdd(name,loc){if(!$('change').hidden)editing=true;show('mine');if(name)$('f-name').value=name;if(loc){$('f-loc').value=loc;locNote()}openAdd();center($('addbox'))}
+// the add form lives in the top 10 picker; opened from the Lines tab or the map, it moves to the bottom of the Lines tab
+let onLines=false;
+function home(lines){onLines=lines;(lines?$('addhost'):$('chooser')).append($('addbox'));$('addhost').hidden=!lines;$('newline').hidden=lines}
+function openAdd(){home(false);if(!open)setOpen(true);$('finder').hidden=true;showAdd($('pq').value.trim())}
+function startAdd(name,loc){if(open)setOpen(false);show('lines');home(true);if(loc){$('f-loc').value=loc;locNote()}if(name)$('f-name').value='';showAdd(name)}
+function showAdd(name){$('addbox').hidden=false;$('smsg').textContent=$('done').textContent='';if(!$('f-name').value)$('f-name').value=name;if(!$('f-by').value)$('f-by').value=myName()||savedName;center($('addbox'));$('f-name').focus({preventScroll:true});snap()}
 $('newline').onclick=()=>startAdd($('q').value.trim());
 const closeAdd=()=>setOpen(false);
 $('newbtn').onclick=()=>openAdd();$('closeadd').onclick=closeAdd;
@@ -364,7 +371,12 @@ $('f').onsubmit=async e=>{e.preventDefault();const m=$('smsg'),name=tidy($('f-na
  const dup=CAT.find(l=>norm(l.name)===norm(name));if(dup)return m.textContent=dup.name+' is already listed. Close this and search for it, or add a report from the Lines tab.';
  if(url&&!okUrl(url))return m.textContent='The link needs to start with https://';if(a&&!ll)return m.textContent=BADLOC;
  const it={id:slugId(name),kind:'line',at:Date.now(),name,region:ll?regionOf(...ll):'Region unclear'},w=$('f-why').value.replace(/\s+/g,' ').trim();if(w)it.why=w;if(url)it.url=url;if(ll)[it.lat,it.lon]=ll;
- for(const i of['f-name','f-url','f-loc','f-why'])$(i).value='';m.textContent=$('locmsg').textContent='';adds.push(it);const room=picks.length<10&&!picks.includes(it.id);if(room)picks.push(it.id);keepAdds();changed();closeAdd();$('done').textContent=name+(room?' is in your top 10. Submit your votes to add it to the page.':' will be added when you submit your votes. Your top 10 is full, so remove a pick to vote for it.')};
+ const by=$('f-by').value.replace(/\s+/g,' ').trim(),lines=onLines;$('send').disabled=busy=true;m.textContent='Adding…';
+ try{await send({name:by,more:addText(it)})}catch{m.textContent='That didn\'t go through. Check your connection and try again.';return}finally{$('send').disabled=busy=false;mine()}
+ for(const i of['f-name','f-url','f-loc','f-why'])$(i).value='';m.textContent=$('locmsg').textContent='';
+ const id=BY[it.id]?it.id:CAT.find(l=>norm(l.name)===norm(name))?.id;closeAdd();if(!id)return;
+ if(lines){$('q').value='';show('lines');sel=null;pick(id);added=id;list();toRow(id)}
+ else{const room=picks.length<10&&!picks.includes(id);if(room)picks.push(id);changed();$('done').textContent=name+(room?' is on the page and in your top 10. Submit your votes to count it.':' is on the page. Your top 10 is full, so remove a pick to vote for it.')}};
 const removeAdd=id=>{adds=adds.filter(a=>a.id!==id);picks=picks.filter(p=>p!==id);keepAdds();changed()};
 // a report is added inside the line's own details, on the Lines tab
 async function sendReport(){const u=rep.url.trim(),id=rep.id,say=t=>{if(rep?.id===id){rep.msg=t;list()}};if(!u||!okUrl(u))return say(u?'The link needs to start with https://':'Paste a link to the report.');
@@ -381,7 +393,7 @@ $('cf').onsubmit=async e=>{e.preventDefault();const m=$('cmsg'),text=$('c-text')
 function all(){comments();build();const j=$('jump'),v=j.value;j.innerHTML='<option value="home">Southcentral</option><option value="all">All of Alaska</option>'+ORDER.filter(r=>CAT.some(l=>l.region===r&&l.at)).map(r=>`<option>${esc(r)}</option>`).join('');j.value=v;if(!j.value)j.value='home';list();mine();results();draw()}
 
 // ---- keep place across page updates
-const FI=['q','pq','f-name','f-url','f-loc','f-why','vname'];
+const FI=['q','pq','f-name','f-url','f-loc','f-why','f-by','vname'];
 const snap=()=>{try{window.claude?.hot?.snapshot?.(()=>({tab,sel,open,add:!$('addbox').hidden,f:Object.fromEntries(FI.map(i=>[i,$(i).value]))}))}catch{}};
 const restore=d=>{if(!d?.f)return;for(const i of FI)if(d.f[i]!=null)$(i).value=d.f[i];sel=d.sel||null;list();if(d.open||d.add)setOpen(true);if(d.add){$('addbox').hidden=false;$('finder').hidden=true}locNote();choose();show(d.tab==='sub'?'mine':d.tab||'lines');draw()};
 
