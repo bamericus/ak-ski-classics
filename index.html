@@ -132,6 +132,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
   </div>
  <div class="tab" id="t-res" hidden><div id="one" hidden><button class="btn" type="button" data-back="1">Back to results</button><h2 id="oneh" style="margin-top:18px"></h2><ul id="onel"></ul></div><div id="all"><h2 id="rh" tabindex="-1" style="outline:0">Results</h2><p class="mute" id="rs"></p><div id="rl" style="margin-top:12px"></div></div></div>
  <div class="tab" id="t-about" hidden><h2>What is a Classic?</h2><p>Roper and Steck (1979) defined this as: the peak or route should</p><ol style="margin:6px 0 0;padding-left:24px"><li>appear striking from afar,</li><li>have a noteworthy history, and</li><li>offer climbing/skiing of excellent quality.</li></ol>
+  <p style="margin-top:20px">The website was made by Ben Americus, using comments from a great <a href="https://www.facebook.com/groups/583971298332539/permalink/2255306161199036/" target="_blank" rel="noopener">2019 Facebook thread</a>.</p>
   <h2 style="margin-top:36px">Comments</h2><form id="cf" novalidate><label>Your name<span class="sm mute">Optional</span><input class="in" id="c-name" maxlength="40" autocomplete="name"></label><label>Comment<textarea class="in" id="c-text" maxlength="1000"></textarea></label><div class="bar"><button class="btn go" id="c-go">Post comment</button></div><p class="msg" id="cmsg" role="status" style="margin:0"></p></form><div id="cl" style="margin-top:20px"></div></div>
 </section></main>
 <script>
@@ -268,8 +269,8 @@ function card(l){const at=l.at;return`<div class="more">${l.who?.length?`<p>Nomi
 function list(){
  const q=$('q').value.trim().toLowerCase(),show=CAT.filter(l=>!q||(l.name+' '+l.region).toLowerCase().includes(q));let h='',r='';
  for(const l of show){if(l.region!==r){r=l.region;h+=`<h3>${esc(r)}</h3>`}
-  const k=picks.indexOf(l.id),bits=[l.mine?'Added by '+esc(l.from):plural(l.n,'nomination')];if(l.reports.length)bits.push(plural(l.reports.length,'report'));if(!l.at)bits.push('needs a pin');
-  h+=`<div class="row" id="r-${esc(l.id)}"><div><button class="nm" data-sel="${esc(l.id)}" aria-expanded="${l.id===sel}">${esc(l.name)}<small>${bits.join(', ')}</small></button><button class="add" data-add="${esc(l.id)}" aria-pressed="${k>=0}" aria-label="${k>=0?'Remove '+esc(l.name)+' from':'Add '+esc(l.name)+' to'} my top 10"><i>${k>=0?k+1:'+'}</i></button></div>${l.id===sel?card(l):''}</div>`}
+  const k=picks.indexOf(l.id),bits=l.mine?['Added by '+esc(l.from)]:[];if(!l.at)bits.push('needs a pin');
+  h+=`<div class="row" id="r-${esc(l.id)}"><div><button class="nm" data-sel="${esc(l.id)}" aria-expanded="${l.id===sel}">${esc(l.name)}${bits.length?`<small>${bits.join(', ')}</small>`:''}</button><button class="add" data-add="${esc(l.id)}" aria-pressed="${k>=0}" aria-label="${k>=0?'Remove '+esc(l.name)+' from':'Add '+esc(l.name)+' to'} my top 10"><i>${k>=0?k+1:'+'}</i></button></div>${l.id===sel?card(l):''}</div>`}
  const f=document.activeElement,at=f?.id==='r-url'?f.selectionStart:-1;$('list').innerHTML=h||'<p class="mute" style="margin-top:16px">No lines match. You can add it under "My top 10".</p>';if(at>=0){$('r-url')?.focus({preventScroll:true});$('r-url')?.setSelectionRange?.(at,at)}
 }
 $('list').addEventListener('input',e=>{if(e.target.id==='r-url'&&rep)rep.url=e.target.value});
