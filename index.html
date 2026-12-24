@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Classic Ski Lines of Alaska</title>
+<meta name="description" content="Map of classic Alaska ski lines with trip reports. Pick your top 10 and see how everyone voted.">
+<meta property="og:title" content="Classic Ski Lines of Alaska"><meta property="og:description" content="Browse the map, pick your top 10, add what's missing."><meta property="og:type" content="website"><meta property="og:url" content="https://bamericus.github.io/ak-ski-classics/"><meta property="og:image" content="https://bamericus.github.io/ak-ski-classics/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f5a6e'/%3E%3Cpath d='M4 26 14 8l5 8 3-4 7 14z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1b21);--ink:light-dark(#10262e,#e9f2f3);--mute:light-dark(#4c636b,#a3b8be);--rule:light-dark(#d3dfe1,#28404a);--sea:light-dark(#0f5a6e,#08303d);--land:light-dark(#f3f6f1,#24383e);--ice:light-dark(#b9dfe8,#4d7682);--lake:light-dark(#5b9fb0,#0f4555);--road:light-dark(#b59a6d,#a08a60);--topo:light-dark(#9c6a3c,#c79a6b);--shore:light-dark(#0a4353,#5d8691);--pin:light-dark(#d63a12,#ff6a3d);--pinink:light-dark(#ffffff,#1b0a04);--pick:#ffc629;--fill:light-dark(#e6f0f1,#17303a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0}
+a{color:light-dark(#0b6079,#7fd0e4)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:6px;background:none;font-weight:600}
+.btn.go{background:var(--pin);border-color:var(--pin);color:var(--pinink)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}a.btn.go{color:var(--pinink)}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:default}
+.mute{color:var(--mute)}.sm{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sea);color:#fff;padding:14px 20px 12px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
+header p{color:#d6ebef;font-size:15px}
+main{display:block}
+#mapbox{position:sticky;top:0;z-index:5;height:44vh;min-height:280px;background:var(--sea);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#mapbox.drag{cursor:grabbing}#mapbox.pickmode{cursor:crosshair}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:0;background:none;pointer-events:auto;display:grid;place-items:center}
+.pin i{display:block;width:16px;height:16px;border-radius:50%;background:var(--pin);border:2px solid #fff;box-shadow:0 1px 3px #0007}
+.pin.mine i{background:var(--pick);border-color:#10262e}
+.pin.sel i{width:24px;height:24px}
+.pin.many{width:36px;height:36px;margin:-18px 0 0 -18px}
+.pin.many i{width:auto;min-width:30px;height:30px;padding:0 7px;border-radius:15px;font:800 15px/28px Overpass,sans-serif;color:var(--pinink)}
+.pin span{position:absolute;left:27px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:14px;line-height:1.1;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land),0 0 5px var(--land)}
+.ctl{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+.ctl button{width:44px;height:44px;border:0;border-radius:6px;background:var(--bg);color:var(--ink);font-size:22px;font-weight:600;box-shadow:0 1px 4px #0005}
+#jump{position:absolute;left:12px;top:12px;height:44px;max-width:calc(100% - 80px);border:0;border-radius:6px;padding:0 10px;background:var(--bg);box-shadow:0 1px 4px #0005;font-weight:600}
+#banner{position:absolute;left:12px;right:12px;bottom:12px;background:var(--pick);color:#10262e;border-radius:6px;padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600}
+#banner[hidden]{display:none}#banner .btn{border-color:#10262e}
+#key{position:absolute;left:12px;bottom:10px;background:var(--bg);border-radius:4px;padding:3px 8px;font-size:13px;pointer-events:none}
+@media(min-width:880px){
+ html{height:100%}
+ body{height:100%;display:flex;flex-direction:column}
+ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,34%)}
+ #mapbox{position:relative;height:100%}
+ #panel{overflow-y:auto;min-height:0}
+}
+</style>
+<header><h1>Classic Ski Lines of Alaska</h1><p id="sub">Nominations from a <a href="https://www.facebook.com/groups/583971298332539/permalink/2255306161199036/" target="_blank" rel="noopener" style="color:inherit">2019 Facebook thread</a>. Browse the map, pick your top 10, add what's missing.</p></header>
+<main>
+<div id="mapbox" tabindex="0" role="application" aria-label="Map of ski lines. Arrow keys pan, plus and minus zoom. Every line is also in the list.">
+ <canvas id="cv"></canvas><div id="pins"></div>
+ <select id="jump" aria-label="Zoom to a region"></select>
+ <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div>
+ <div id="key" role="status" hidden></div>
+ <div id="banner" hidden><span>Click the map where the line is</span><button class="btn" id="cancelpick">Cancel</button></div>
+</div>
+<style>
+#panel{background:var(--bg)}
+nav{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;border-bottom:2px solid var(--rule);padding:0 8px}
+@media(max-width:879px){nav{top:max(44vh,280px)}}
+nav button{flex:1 1 auto;min-height:48px;padding:6px 8px;border:0;background:none;font-weight:600;color:var(--mute);border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap;font-size:15px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--pin)}
+nav b{background:var(--pick);color:#10262e;border-radius:10px;padding:1px 7px;font-size:13px}
+.tab{padding:16px 18px 48px}.tab[hidden]{display:none}
+.find{display:flex;gap:8px;margin-bottom:6px}
+.in{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--mute);border-radius:6px;background:var(--bg);font-size:16px}
+textarea.in{min-height:110px}
+#list h3{font-size:18px;font-weight:800;margin:20px 0 2px}
+.row{border-top:1px solid var(--rule)}
+.row>div:first-child{display:flex;align-items:center}
+.nm{flex:1;text-align:start;border:0;background:none;padding:10px 0;min-height:44px;font-weight:600;line-height:1.25}
+.nm small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.add{width:44px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center}
+.add i{width:30px;height:30px;border-radius:50%;border:2px solid var(--mute);font:600 20px/26px Overpass,sans-serif;text-align:center;font-style:normal}
+.add[aria-pressed=true] i{background:var(--pick);border-color:var(--pick);color:#10262e;font-size:15px;font-weight:800}
+.more{background:var(--fill);margin:0 -18px;padding:12px 18px 16px;display:grid;gap:10px}
+.more ul{padding:0;list-style:none;display:grid;gap:2px}.more li a{display:inline-block;padding:4px 0}
+.rep{display:grid;gap:10px;margin:6px 0 10px}.acts{display:flex;flex-wrap:wrap;gap:4px 18px}.acts button{border:0;background:none;padding:6px 0;text-decoration:underline;color:light-dark(#0b6079,#7fd0e4)}
+</style>
+<section id="panel" aria-label="Lines and votes">
+ <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My top 10 <b id="cnt">0</b></button><button role="tab" data-t="res">Results</button></nav>
+ <div class="tab" id="t-lines"><div class="find"><input class="in" id="q" type="search" placeholder="Search lines" aria-label="Search lines"></div><div id="list"><p class="mute">Loading lines…</p></div>
+  <h3 style="margin-top:36px">What is a Classic?</h3><p>Roper and Steck (1979) defined this as: the peak or route should</p><ol style="margin:6px 0 0;padding-left:24px"><li>appear striking from afar,</li><li>have a noteworthy history, and</li><li>offer climbing/skiing of excellent quality.</li></ol>
+  <p class="sm mute" style="margin-top:28px">Shoreline: GSHHG. Peak positions: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Topo lines and shading were produced using Copernicus WorldDEM-90 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></div>
+<style>
+#top{list-style:none;padding:0;margin:14px 0}
+#top .n{font-size:22px;font-weight:800;line-height:1}
+[hidden]{display:none!important}
+#top li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;border-top:1px solid var(--rule);min-height:46px}#top .mt{color:var(--mute)}#top .mt .n{font-weight:400}
+#chooser{grid-column:1/-1;background:var(--fill);margin:0 -18px;padding:14px 18px 18px;color:var(--ink)}#chooser[hidden],#finder[hidden],#addbox[hidden]{display:none}
+#finder{display:grid;gap:10px;justify-items:start}#plist{width:100%;max-height:320px;overflow-y:auto;background:var(--bg);border-radius:6px;padding:0 12px}#plist .p:first-child{border-top:0}
+#top .mt>.add{grid-column:2;margin-left:-8px;color:var(--ink)}
+.p{display:flex;align-items:center;width:100%;min-height:52px;padding:5px 0;border:0;border-top:1px solid var(--rule);background:none;text-align:start;font-weight:600;line-height:1.25}
+.p>span{flex:1}.p small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+#top .mv{display:flex}#top .mv button{width:40px;height:44px;border:0;background:none;font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{margin-top:10px;font-weight:600}.msg:empty{display:none}
+.r{padding:9px 0;border-top:1px solid var(--rule)}
+.vt{position:relative;flex:none}.vt>button{font-weight:400;white-space:nowrap;text-decoration:underline dotted;text-underline-offset:3px}
+.tip{position:absolute;right:0;top:100%;z-index:5;width:max-content;max-width:240px;max-height:240px;overflow-y:auto;overflow-wrap:anywhere;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 12px;visibility:hidden;opacity:0}.vt:hover .tip,.vt:focus-within .tip{visibility:visible;opacity:1}
+.tip button{display:block;width:100%;min-height:32px;padding:4px 0;border:0;background:none;color:inherit;text-align:start;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#onel{list-style:none;padding:0;margin:14px 0}#onel li{display:grid;grid-template-columns:44px 1fr;align-items:center;border-top:1px solid var(--rule);min-height:54px}#onel .n{font-size:22px;font-weight:800}#onel button{border:0;background:none;padding:6px 0;text-align:start;font-weight:600}#onel small{display:block;font-weight:400;font-size:14px}
+.r button{border:0;background:none;padding:0;font-weight:600;text-align:start}
+.r p{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.r .t{height:12px;margin-top:5px;background:var(--fill)}.r .t i{display:block;height:100%;background:var(--pin)}
+.r.top .t i{background:var(--pick)}
+h2{font-size:24px;line-height:1.1;font-weight:800;margin-bottom:6px}
+form{display:grid;gap:14px;margin-top:14px}
+label{display:grid;gap:4px;font-weight:600}label .sm{font-weight:400}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+ <div class="tab" id="t-mine" hidden><h2>My top 10</h2><p class="mute" id="how">Tap + to search the list or add a line that's missing.</p><ul id="top"></ul>
+  <div id="chooser" hidden><div id="finder"><input class="in" id="pq" type="search" placeholder="Search all lines" aria-label="Search all lines to add"><button class="btn" id="newbtn" type="button">Not listed? Add a new line</button><div id="plist"></div></div>
+  <div id="addbox" hidden><div class="bar" style="justify-content:space-between"><h2 id="addh" style="margin:0">Add a new line</h2><button class="btn" id="closeadd" type="button">Close</button></div><form id="f" novalidate>
+   <label>Line name<input class="in" id="f-name" maxlength="80"></label>
+   <label>Trip report link<span class="sm mute">Optional. Must start with https://</span><input class="in" id="f-url" type="url" maxlength="500" inputmode="url"></label>
+   <div><label>Location<span class="sm mute">Paste latitude and longitude, like 61.0797, -149.6505</span><input class="in" id="f-loc" maxlength="300" autocomplete="off"></label><p class="sm" id="locmsg" role="status" style="margin:6px 0 0"></p><button type="button" class="btn" id="pickbtn" style="margin-top:8px">Pick on the map</button></div>
+   <label>Why it's a classic<span class="sm mute">Optional</span><textarea class="in" id="f-why" maxlength="400"></textarea></label>
+   <div class="bar"><button class="btn go" id="send">Submit</button></div><p class="msg" id="smsg" role="status"></p></form></div></div><p class="msg" id="done" role="status"></p>
+  <label id="vbox" style="margin-bottom:14px">Your name<span class="sm mute">Optional. Shown with your votes on the Results tab.</span><input class="in" id="vname" maxlength="40" autocomplete="name"></label><div class="bar"><button class="btn go" id="save" type="button">Submit my votes</button><button class="btn" id="change" type="button" hidden>Change my ballot</button><button class="btn" id="undo" type="button" hidden>Cancel</button></div><p class="msg" id="mmsg" role="status"></p><p class="sm mute" id="vnote" style="margin-top:10px"></p>
+  </div>
+ <div class="tab" id="t-res" hidden><div id="one" hidden><button class="btn" type="button" data-back="1">Back to results</button><h2 id="oneh" style="margin-top:18px"></h2><ul id="onel"></ul></div><div id="all"><h2 id="rh" tabindex="-1" style="outline:0">Results</h2><p class="mute" id="rs"></p><div id="rl" style="margin-top:12px"></div></div></div>
+</section></main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ORDER=['Anchorage Front Range','Eagle River, Eklutna and Knik','Girdwood and Turnagain Arm','Portage and Whittier','Turnagain Pass','Hatcher Pass','Talkeetna Mountains','Summit Lake and Seward','Thompson Pass and Valdez','Cordova','Delta Mountains','Central Alaska Range','Wrangell-St. Elias','Cook Inlet volcanoes','Haines and Skagway','Juneau','Kodiak','Brooks Range','Elsewhere in Alaska','Region unclear'];
+const TOWNS=[['Anchorage',61.217,-149.89,1],['Palmer',61.6,-149.11,2],['Girdwood',60.943,-149.166,3],['Whittier',60.774,-148.684,3],['Seward',60.104,-149.442,1],['Valdez',61.13,-146.348,1],['Cordova',60.543,-145.757,1],['Glennallen',62.109,-145.546,1],['Talkeetna',62.324,-150.109,1],['Homer',59.643,-151.548,1],['Juneau',58.302,-134.42,1],['Haines',59.236,-135.445,1],['Kodiak',57.79,-152.407,1],['McCarthy',61.433,-142.921,2],['Delta Junction',64.038,-145.732,1],['Whitehorse',60.721,-135.057,1],['Fairbanks',64.838,-147.716,1],['Utqiagvik',71.29,-156.788,1],['Nome',64.501,-165.406,1],['Kotzebue',66.898,-162.597,1],['Bethel',60.792,-161.756,1],['Dillingham',59.04,-158.458,1],['Unalaska',53.874,-166.536,1],['Sitka',57.053,-135.33,1],['Ketchikan',55.342,-131.646,1],['Deadhorse',70.2,-148.459,1],['Bettles',66.919,-151.516,1],['Adak',51.88,-176.658,1],['Cold Bay',55.204,-162.718,1]];
+let BASE=[],G=null,P={},ballots={},noms={},loaded=false,sel=null,tab='lines',picking=false;
+let picks=store.get('akl-picks')||[],savedPicks=null;
+const K=5000,merc=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360))*180/Math.PI,M0=merc(64.9);
+const toXY=(la,lo)=>[(lo+157.5)*K,(M0-merc(la))*K],toLL=(x,y)=>[Math.atan(Math.exp((M0-y/K)*Math.PI/180))*360/Math.PI-90,x/K-157.5];
+const view={x:0,y:0,s:.02};
+// contour tiles [file, x0, y0, x1, y1]; relief blocks [key, x, y, w, h, levels]: l = coarse, m = medium; o = the overview image
+const TOPO={"tiles":[["topo-w00.json",37500,32471,40000,37753],["topo-w01.json",40000,32471,42500,37753],["topo-w02.json",42500,32471,45000,37753],["topo-w03.json",45000,32471,47492,37753],["topo-w10.json",37500,37753,40000,42951],["topo-w11.json",40000,37753,42500,42951],["topo-w12.json",42500,37753,45000,42951],["topo-w13.json",45000,37753,47492,42951],["topo-w20.json",37500,42951,40000,48068],["topo-w21.json",40000,42951,42500,48068],["topo-w22.json",42500,42951,45000,48068],["topo-w23.json",45000,42951,47492,48068],["topo-w30.json",37500,48068,40000,53097],["topo-w31.json",40000,48068,42500,53097],["topo-w32.json",42500,48068,45000,53097],["topo-w33.json",45000,48068,47492,53097],["topo-e00.json",57500,32471,60000,37753],["topo-e01.json",60000,32471,62492,37753],["topo-e10.json",57500,37753,60000,42951],["topo-e11.json",60000,37753,62492,42951],["topo-e20.json",57500,42951,60000,48068],["topo-e21.json",60000,42951,62492,48068],["topo-e30.json",57500,48068,60000,53097],["topo-e31.json",60000,48068,62492,53097],["topo-f57-153.json",22500,72528,27500,81835],["topo-f58-135.json",112500,62958,117500,72528],["topo-f59-154.json",17500,53106,22500,62958],["topo-f60-141.json",82500,42951,87500,53106],["topo-f60-154.json",17500,42951,22500,53106],["topo-f60-153.json",22500,42951,27500,53106],["topo-f61-144.json",67500,32471,72500,42951],["topo-f62-145.json",62500,21642,67500,32471],["topo-f62-151.json",32500,21642,37500,32471],["topo-f62-152.json",27500,21642,32500,32471],["topo-f63-146.json",57500,10435,62500,21642],["topo-f63-151.json",32500,10435,37500,21642],["topo-f63-152.json",27500,10435,32500,21642],["topo-m56-160.json",-2500,72528,7500,90880],["topo-m56-156.json",7500,72528,22500,90880],["topo-m56-136.json",107500,72528,127500,90880],["topo-m56-132.json",127500,72528,137483,90880],["topo-m56-140.json",102500,72528,107500,81835],["topo-m58-160.json",-2500,53106,7500,72528],["topo-m58-156.json",7500,53106,27500,72528],["topo-m58-152.json",27500,53106,47500,72528],["topo-m58-140.json",87500,53106,107500,72528],["topo-m58-136.json",107500,53106,127500,72528],["topo-m58-132.json",127500,53106,137483,72528],["topo-m58-148.json",47500,53106,67500,62958],["topo-m58-144.json",77500,53106,87500,62958],["topo-m60-160.json",-2500,32471,7500,53106],["topo-m60-156.json",7500,32471,27500,53106],["topo-m60-152.json",27500,32471,37500,53106],["topo-m60-148.json",47500,32471,67500,53106],["topo-m60-144.json",67500,32471,87500,53106],["topo-m60-140.json",87500,32471,107500,53106],["topo-m60-136.json",107500,32471,127500,53106],["topo-m60-132.json",127500,32471,137483,53106],["topo-m62-160.json",-2500,10435,7500,32471],["topo-m62-156.json",7500,10435,27500,32471],["topo-m62-152.json",37500,10435,47500,32471],["topo-m62-148.json",47500,10435,67500,32471],["topo-m62-144.json",67500,10435,87500,32471],["topo-m62-140.json",87500,10435,107500,32471],["topo-m62-136.json",107500,10435,127500,32471],["topo-m62-132.json",127500,10435,137483,32471],["topo-m64-160.json",-2500,-1181,7500,10435],["topo-m64-156.json",7500,-1181,27500,10435],["topo-m64-152.json",27500,-1181,47500,10435],["topo-m64-148.json",47500,-1181,67500,10435],["topo-m64-144.json",67500,-1181,87500,10435],["topo-m64-140.json",87500,-1181,107500,10435],["topo-m64-136.json",107500,-1181,127500,10435],["topo-m64-132.json",127500,-1181,137483,10435],["topo-l50-190.json",-142500,124954,-82500,140821],["topo-l50-142.json",117500,124954,137500,140821],["topo-l52-190.json",-162500,108333,-82500,124954],["topo-l52-174.json",-82500,108333,-42500,124954],["topo-l52-142.json",117500,108333,157467,124954],["topo-l54-174.json",-62500,90894,-2500,108333],["topo-l54-158.json",-2500,90894,17500,108333],["topo-l54-142.json",97500,90894,157467,108333],["topo-l56-174.json",-62500,72528,-2500,90894],["topo-l56-142.json",137500,72528,157467,90894],["topo-l58-174.json",-62500,53106,-2500,72528],["topo-l58-142.json",137500,53106,157467,72528],["topo-l60-174.json",-82500,32471,-2500,53106],["topo-l60-142.json",137500,32471,157467,53106],["topo-l62-174.json",-82500,10435,-2500,32471],["topo-l62-142.json",137500,10435,157467,32471],["topo-l64-174.json",-62500,-13240,-2500,10435],["topo-l64-158.json",-2500,-13240,77500,10435],["topo-l64-142.json",77500,-13240,157467,10435],["topo-l66-174.json",-62500,-38848,-2500,-13240],["topo-l66-158.json",-2500,-38848,77500,-13240],["topo-l66-142.json",77500,-38848,97500,-13240],["topo-l68-174.json",-62500,-66773,-2500,-38848],["topo-l68-158.json",-2500,-66773,77500,-38848],["topo-l68-142.json",77500,-66773,97500,-38848]],"blocks":[["50-186",-142500,124954,20000,15893,"l"],["50-182",-122500,124954,20000,15893,"l"],["50-178",-102500,124954,20000,15893,"l"],["50-134",117500,124954,20000,15893,"l"],["52-190",-162500,108333,20000,16621,"l"],["52-186",-142500,108333,20000,16621,"l"],["52-182",-122500,108333,20000,16621,"l"],["52-178",-102500,108333,20000,16621,"l"],["52-174",-82500,108333,20000,16621,"l"],["52-170",-62500,108333,20000,16621,"l"],["52-134",117500,108333,20000,16621,"l"],["52-130",137500,108333,20000,16621,"l"],["54-170",-62500,90894,20000,17439,"l"],["54-166",-42500,90894,20000,17439,"l"],["54-162",-22500,90894,20000,17439,"l"],["54-158",-2500,90894,20000,17439,"l"],["54-138",97500,90894,20000,17439,"l"],["54-134",117500,90894,20000,17439,"l"],["54-130",137500,90894,20000,17439,"l"],["56-174",-82500,72528,20000,18366,"l"],["56-170",-62500,72528,20000,18366,"l"],["56-162",-22500,72528,20000,18366,"l"],["56-158",-2500,72528,20000,18366,"lm"],["56-154",17500,72528,20000,18366,"lm"],["56-138",97500,72528,20000,18366,"lm"],["56-134",117500,72528,20000,18366,"lm"],["56-130",137500,72528,20000,18366,"l"],["58-170",-62500,53106,20000,19422,"l"],["58-166",-42500,53106,20000,19422,"l"],["58-162",-22500,53106,20000,19422,"l"],["58-158",-2500,53106,20000,19422,"lm"],["58-154",17500,53106,20000,19422,"lm"],["58-150",37500,53106,20000,19422,"lm"],["58-146",57500,53106,20000,19422,"lm"],["58-142",77500,53106,20000,19422,"lm"],["58-138",97500,53106,20000,19422,"lm"],["58-134",117500,53106,20000,19422,"lm"],["58-130",137500,53106,20000,19422,"l"],["60-174",-82500,32471,20000,20635,"l"],["60-170",-62500,32471,20000,20635,"l"],["60-166",-42500,32471,20000,20635,"l"],["60-162",-22500,32471,20000,20635,"l"],["60-158",-2500,32471,20000,20635,"lm"],["60-154",17500,32471,20000,20635,"lm"],["60-150",37500,32471,20000,20635,"lm"],["60-146",57500,32471,20000,20635,"lm"],["60-142",77500,32471,20000,20635,"lm"],["60-138",97500,32471,20000,20635,"lm"],["60-134",117500,32471,20000,20635,"lm"],["60-130",137500,32471,20000,20635,"l"],["62-174",-82500,10435,20000,22036,"l"],["62-170",-62500,10435,20000,22036,"l"],["62-166",-42500,10435,20000,22036,"l"],["62-162",-22500,10435,20000,22036,"l"],["62-158",-2500,10435,20000,22036,"lm"],["62-154",17500,10435,20000,22036,"lm"],["62-150",37500,10435,20000,22036,"lm"],["62-146",57500,10435,20000,22036,"lm"],["62-142",77500,10435,20000,22036,"lm"],["62-138",97500,10435,20000,22036,"lm"],["62-134",117500,10435,20000,22036,"lm"],["62-130",137500,10435,20000,22036,"l"],["64-170",-62500,-13240,20000,23675,"l"],["64-166",-42500,-13240,20000,23675,"l"],["64-162",-22500,-13240,20000,23675,"l"],["64-158",-2500,-13240,20000,23675,"lm"],["64-154",17500,-13240,20000,23675,"lm"],["64-150",37500,-13240,20000,23675,"lm"],["64-146",57500,-13240,20000,23675,"lm"],["64-142",77500,-13240,20000,23675,"lm"],["64-138",97500,-13240,20000,23675,"lm"],["64-134",117500,-13240,20000,23675,"lm"],["64-130",137500,-13240,20000,23675,"l"],["66-170",-62500,-38848,20000,25608,"l"],["66-166",-42500,-38848,20000,25608,"l"],["66-162",-22500,-38848,20000,25608,"l"],["66-158",-2500,-38848,20000,25608,"l"],["66-154",17500,-38848,20000,25608,"l"],["66-150",37500,-38848,20000,25608,"l"],["66-146",57500,-38848,20000,25608,"l"],["66-142",77500,-38848,20000,25608,"l"],["68-170",-62500,-66773,20000,27925,"l"],["68-166",-42500,-66773,20000,27925,"l"],["68-162",-22500,-66773,20000,27925,"l"],["68-158",-2500,-66773,20000,27925,"l"],["68-154",17500,-66773,20000,27925,"l"],["68-150",37500,-66773,20000,27925,"l"],["68-146",57500,-66773,20000,27925,"l"],["68-142",77500,-66773,20000,27925,"l"],["70-166",-42500,-97517,20000,30744,"l"],["70-162",-22500,-97517,20000,30744,"l"],["70-158",-2500,-97517,20000,30744,"l"],["70-154",17500,-97517,20000,30744,"l"],["70-150",37500,-97517,20000,30744,"l"],["70-146",57500,-97517,20000,30744,"l"]],"fine":[["relief-h57-153.webp",22500,72528,5000,9307],["relief-h58-135.webp",112500,62958,5000,9570],["relief-h59-154.webp",17500,53106,5000,9852],["relief-h60-154.webp",17500,42951,5000,10155],["relief-h60-153.webp",22500,42951,5000,10155],["relief-h60-150.webp",37500,42951,5000,10155],["relief-h60-149.webp",42500,42951,5000,10155],["relief-h60-146.webp",57500,42951,5000,10155],["relief-h60-141.webp",82500,42951,5000,10155],["relief-h61-150.webp",37500,32471,5000,10480],["relief-h61-149.webp",42500,32471,5000,10480],["relief-h61-146.webp",57500,32471,5000,10480],["relief-h61-144.webp",67500,32471,5000,10480],["relief-h62-152.webp",27500,21642,5000,10829],["relief-h62-151.webp",32500,21642,5000,10829],["relief-h62-145.webp",62500,21642,5000,10829],["relief-h63-152.webp",27500,10435,5000,11207],["relief-h63-151.webp",32500,10435,5000,11207],["relief-h63-146.webp",57500,10435,5000,11207]],"o":["relief-o.webp",-155000,-92701,295000,225700],"packs":{"relief-h57-153.webp":"shade-h57.json","relief-h58-135.webp":"shade-h58.json","relief-h59-154.webp":"shade-h59.json","relief-h60-141.webp":"shade-h60.json","relief-h60-146.webp":"shade-h60.json","relief-h60-149.webp":"shade-h60.json","relief-h60-150.webp":"shade-h60.json","relief-h60-153.webp":"shade-h60.json","relief-h60-154.webp":"shade-h60.json","relief-h61-144.webp":"shade-h61.json","relief-h61-146.webp":"shade-h61.json","relief-h61-149.webp":"shade-h61.json","relief-h61-150.webp":"shade-h61.json","relief-h62-145.webp":"shade-h62.json","relief-h62-151.webp":"shade-h62.json","relief-h62-152.webp":"shade-h62.json","relief-h63-146.webp":"shade-h63.json","relief-h63-151.webp":"shade-h63.json","relief-h63-152.webp":"shade-h63.json","relief-l50-134.webp":"shade-l50.json","relief-l50-178.webp":"shade-l50.json","relief-l50-182.webp":"shade-l50.json","relief-l50-186.webp":"shade-l50.json","relief-l52-130.webp":"shade-l52.json","relief-l52-134.webp":"shade-l52.json","relief-l52-170.webp":"shade-l52.json","relief-l52-174.webp":"shade-l52.json","relief-l52-178.webp":"shade-l52.json","relief-l52-182.webp":"shade-l52.json","relief-l52-186.webp":"shade-l52.json","relief-l52-190.webp":"shade-l52.json","relief-l54-130.webp":"shade-l54.json","relief-l54-134.webp":"shade-l54.json","relief-l54-138.webp":"shade-l54.json","relief-l54-158.webp":"shade-l54.json","relief-l54-162.webp":"shade-l54.json","relief-l54-166.webp":"shade-l54.json","relief-l54-170.webp":"shade-l54.json","relief-l56-130.webp":"shade-l56.json","relief-l56-134.webp":"shade-l56.json","relief-l56-138.webp":"shade-l56.json","relief-l56-154.webp":"shade-l56.json","relief-l56-158.webp":"shade-l56.json","relief-l56-162.webp":"shade-l56.json","relief-l56-170.webp":"shade-l56.json","relief-l56-174.webp":"shade-l56.json","relief-l58-130.webp":"shade-l58.json","relief-l58-134.webp":"shade-l58.json","relief-l58-138.webp":"shade-l58.json","relief-l58-142.webp":"shade-l58.json","relief-l58-146.webp":"shade-l58.json","relief-l58-150.webp":"shade-l58.json","relief-l58-154.webp":"shade-l58.json","relief-l58-158.webp":"shade-l58.json","relief-l58-162.webp":"shade-l58.json","relief-l58-166.webp":"shade-l58.json","relief-l58-170.webp":"shade-l58.json","relief-l60-130.webp":"shade-l60.json","relief-l60-134.webp":"shade-l60.json","relief-l60-138.webp":"shade-l60.json","relief-l60-142.webp":"shade-l60.json","relief-l60-146.webp":"shade-l60.json","relief-l60-150.webp":"shade-l60.json","relief-l60-154.webp":"shade-l60.json","relief-l60-158.webp":"shade-l60.json","relief-l60-162.webp":"shade-l60.json","relief-l60-166.webp":"shade-l60.json","relief-l60-170.webp":"shade-l60.json","relief-l60-174.webp":"shade-l60.json","relief-l62-130.webp":"shade-l62.json","relief-l62-134.webp":"shade-l62.json","relief-l62-138.webp":"shade-l62.json","relief-l62-142.webp":"shade-l62.json","relief-l62-146.webp":"shade-l62.json","relief-l62-150.webp":"shade-l62.json","relief-l62-154.webp":"shade-l62.json","relief-l62-158.webp":"shade-l62.json","relief-l62-162.webp":"shade-l62.json","relief-l62-166.webp":"shade-l62.json","relief-l62-170.webp":"shade-l62.json","relief-l62-174.webp":"shade-l62.json","relief-l64-130.webp":"shade-l64.json","relief-l64-134.webp":"shade-l64.json","relief-l64-138.webp":"shade-l64.json","relief-l64-142.webp":"shade-l64.json","relief-l64-146.webp":"shade-l64.json","relief-l64-150.webp":"shade-l64.json","relief-l64-154.webp":"shade-l64.json","relief-l64-158.webp":"shade-l64.json","relief-l64-162.webp":"shade-l64.json","relief-l64-166.webp":"shade-l64.json","relief-l64-170.webp":"shade-l64.json","relief-l66-142.webp":"shade-l66.json","relief-l66-146.webp":"shade-l66.json","relief-l66-150.webp":"shade-l66.json","relief-l66-154.webp":"shade-l66.json","relief-l66-158.webp":"shade-l66.json","relief-l66-162.webp":"shade-l66.json","relief-l66-166.webp":"shade-l66.json","relief-l66-170.webp":"shade-l66.json","relief-l68-142.webp":"shade-l68.json","relief-l68-146.webp":"shade-l68.json","relief-l68-150.webp":"shade-l68.json","relief-l68-154.webp":"shade-l68.json","relief-l68-158.webp":"shade-l68.json","relief-l68-162.webp":"shade-l68.json","relief-l68-166.webp":"shade-l68.json","relief-l68-170.webp":"shade-l68.json","relief-l70-146.webp":"shade-l70.json","relief-l70-150.webp":"shade-l70.json","relief-l70-154.webp":"shade-l70.json","relief-l70-158.webp":"shade-l70.json","relief-l70-162.webp":"shade-l70.json","relief-l70-166.webp":"shade-l70.json","relief-m56-134.webp":"shade-m56e.json","relief-m56-138.webp":"shade-m56e.json","relief-m56-154.webp":"shade-m56w.json","relief-m56-158.webp":"shade-m56w.json","relief-m58-134.webp":"shade-m58e.json","relief-m58-138.webp":"shade-m58e.json","relief-m58-142.webp":"shade-m58e.json","relief-m58-146.webp":"shade-m58w.json","relief-m58-150.webp":"shade-m58w.json","relief-m58-154.webp":"shade-m58w.json","relief-m58-158.webp":"shade-m58w.json","relief-m60-134.webp":"shade-m60e.json","relief-m60-138.webp":"shade-m60e.json","relief-m60-142.webp":"shade-m60e.json","relief-m60-146.webp":"shade-m60w.json","relief-m60-150.webp":"shade-m60w.json","relief-m60-154.webp":"shade-m60w.json","relief-m60-158.webp":"shade-m60w.json","relief-m62-134.webp":"shade-m62e.json","relief-m62-138.webp":"shade-m62e.json","relief-m62-142.webp":"shade-m62e.json","relief-m62-146.webp":"shade-m62w.json","relief-m62-150.webp":"shade-m62w.json","relief-m62-154.webp":"shade-m62w.json","relief-m62-158.webp":"shade-m62w.json","relief-m64-134.webp":"shade-m64e.json","relief-m64-138.webp":"shade-m64e.json","relief-m64-142.webp":"shade-m64e.json","relief-m64-146.webp":"shade-m64w.json","relief-m64-150.webp":"shade-m64w.json","relief-m64-154.webp":"shade-m64w.json","relief-m64-158.webp":"shade-m64w.json"}},tiles={},pics=new Map;
+const inView=(x0,y0,x1,y1)=>x1>view.x-W/2/view.s&&x0<view.x+W/2/view.s&&y1>view.y-H/2/view.s&&y0<view.y+H/2/view.s;
+function topo(){if(view.s<.04)return[];const o=[];for(const[f,...b]of TOPO.tiles)if(inView(...b)){if(tiles[f]?.a)o.push(tiles[f]);else if(!tiles[f]){tiles[f]={};fetch(f).then(r=>r.json()).then(t=>{tiles[f]={a:new Path2D(t.a),b:new Path2D(t.b),c:t.c?new Path2D(t.c):null,l:t.l};draw()}).catch(()=>setTimeout(()=>{delete tiles[f]},5000))}}return o}
+let frame=0;
+const packs={},pack=f=>packs[f]??=fetch(f).then(r=>r.json()).catch(e=>{setTimeout(()=>delete packs[f],5000);throw e});
+async function shot(f){const k=TOPO.packs[f];if(!k)return createImageBitmap(await(await fetch(f)).blob());const b=atob((await pack(k))[f]),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return createImageBitmap(new Blob([u],{type:'image/webp'}))}
+function pic(f,load=true){let p=pics.get(f);if(!p){if(!load)return null;p={i:null,ok:false};shot(f).then(i=>{p.i=i;p.ok=true;draw()}).catch(()=>setTimeout(()=>pics.delete(f),5000));pics.set(f,p)}p.t=frame;return p.ok?p.i:null}
+function relief(){if(!G)return;frame++;const s=view.s,m=cx.getTransform(),px=(x,y,w,h)=>{const a=Math.round(m.a*x+m.e),b=Math.round(m.d*y+m.f);return[a,b,Math.round(m.a*(x+w)+m.e)-a,Math.round(m.d*(y+h)+m.f)-b]};
+ cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='hard-light';
+ if(s<.018){const[f,...b]=TOPO.o,i=pic(f);if(i)cx.drawImage(i,...px(...b))}
+ else{const sharp=[];if(s>=.09)for(const[f,x,y,w,h]of TOPO.fine)if(inView(x,y,x+w,y+h)){const i=pic(f);if(i){const b=px(x,y,w,h);cx.drawImage(i,...b);sharp.push(b)}}
+  if(sharp.length){const c=new Path2D;c.rect(0,0,cv.width,cv.height);for(const b of sharp){const x=Math.max(0,b[0]),y=Math.max(0,b[1]);c.rect(x,y,Math.min(cv.width,b[0]+b[2])-x,Math.min(cv.height,b[1]+b[3])-y)}cx.clip(c,'evenodd')}
+  for(const[k,x,y,w,h,v]of TOPO.blocks){if(!inView(x,y,x+w,y+h))continue;let i=s>=.055&&v.includes('m')?pic(`relief-m${k}.webp`):null;if(!i)i=pic(`relief-${v[0]}${k}.webp`,s<.07||!v.includes('m'));if(i)cx.drawImage(i,...px(x,y,w,h))}}
+ cx.restore();
+ if(pics.size>16)for(const[f,p]of pics)if(p.t<frame-2&&p.ok&&pics.size>16){p.i.close();pics.delete(f)}}
+
+// ---- catalog: thread lines plus what visitors added
+let CAT=[],BY={};
+const subsList=()=>Object.entries(noms).flatMap(([u,d])=>(Array.isArray(d?.items)?d.items:[]).filter(i=>i&&typeof i.id==='string').map(i=>({...i,by:u}))).sort((a,b)=>(+a.at||0)-(+b.at||0));
+const okLL=(a,o)=>Number.isFinite(a)&&Number.isFinite(o)&&a>51&&a<72&&o>-180&&o<-129;
+const BADLOC='That location isn\'t in Alaska or couldn\'t be read. Try a format like 61.0797, -149.6505.';
+// reads decimal degrees, degrees-minutes-seconds and Google Maps links; returns [lat, lon] or null
+function parseLL(t){t=String(t).replace(/[\u2212\u2013]/g,'-').toUpperCase();const u=t.match(/!3D(-?[\d.]+)!4D(-?[\d.]+)/)||t.match(/[@=](-?\d+\.\d+),\s*(-?\d+\.\d+)/);let n;
+ if(u)n=[+u[1],+u[2]];else{if(/HTTP/.test(t))return null;const m=(t.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),k=m.length/2;if(![1,2,3].includes(k))return null;const d=a=>{const[g,i=0,s=0]=a.map(Math.abs);return i<60&&s<60?g+i/60+s/3600:NaN};n=[d(m.slice(0,k)),d(m.slice(k))]}
+ let[a,o]=n.map(Math.abs);if(a>72&&o<=72)[a,o]=[o,a];o=-o;return okLL(a,o)?[+a.toFixed(5),+o.toFixed(5)]:null}
+// region from a location: the nearest listed line when one is close, then broad boxes [region, south, north, west, east]
+const AREAS=[['Hatcher Pass',61.68,61.95,-149.75,-148.95],['Talkeetna Mountains',61.68,62.75,-150.1,-147],['Anchorage Front Range',60.97,61.25,-149.95,-149.5],['Eagle River, Eklutna and Knik',61.12,61.6,-149.5,-147.6],['Girdwood and Turnagain Arm',60.88,61.12,-149.6,-148.6],['Turnagain Pass',60.67,60.88,-149.6,-148.98],['Portage and Whittier',60.6,60.9,-148.98,-148.2],['Summit Lake and Seward',59.75,60.67,-150.2,-148.5],['Cordova',60.2,60.8,-146.5,-144.8],['Thompson Pass and Valdez',60.8,61.6,-147.2,-144.8],['Delta Mountains',62.9,63.9,-147.2,-144.4],['Central Alaska Range',62.2,64,-153.6,-147.2],['Wrangell-St. Elias',59.6,62.8,-144.8,-138.5],['Cook Inlet volcanoes',58.7,61.7,-154.8,-151.9],['Haines and Skagway',58.95,59.95,-137,-134.8],['Juneau',57.9,58.95,-135.3,-133.2],['Kodiak',56.4,58.7,-154.9,-151.6],['Brooks Range',66.8,69.8,-166,-141]];
+function regionOf(la,lo){let best=null,bd=12;for(const l of BASE)if(l.at&&l.region!=='Region unclear'){const d=111.3*Math.hypot(l.at[0]-la,(l.at[1]-lo)*Math.cos(la*Math.PI/180));if(d<bd){bd=d;best=l.region}}
+ return best||AREAS.find(([,s,n,w,e])=>la>=s&&la<=n&&lo>=w&&lo<=e)?.[0]||'Elsewhere in Alaska'}
+// house style for added names: "Mount" spelled out, aspect or feature after a comma ("Icecream Cone, South Face")
+const DIR={n:'North',s:'South',e:'East',w:'West',ne:'Northeast',nw:'Northwest',se:'Southeast',sw:'Southwest'};
+function tidy(t){t=String(t).replace(/\s+/g,' ').trim().replace(/\bmt\b\.?\s*/gi,'Mount ');
+ return t.replace(/^(.+?),?\s+(n|s|e|w|ne|nw|se|sw|north|south|east|west|north ?east|north ?west|south ?east|south ?west)\.?\s+(face|ridge|side|bowl|couloir|chute|gully|spur|buttress)$/i,(_,p,d,f)=>{const k=d.toLowerCase().replace(' ','');return p+', '+(DIR[k]||k[0].toUpperCase()+k.slice(1))+' '+f[0].toUpperCase()+f.slice(1).toLowerCase()})}
+const okUrl=u=>typeof u==='string'&&/^https:\/\/[^\s"<>]+$/.test(u);
+function build(){
+ CAT=BASE.map(l=>({...l,reports:[...(l.reports||[])]}));BY=Object.fromEntries(CAT.map(l=>[l.id,l]));
+ for(const s of subsList()){
+  let l;
+  if(s.kind==='line'&&s.name){if(BY[s.id])continue;l={id:s.id,name:tidy(s.name).slice(0,80),region:ORDER.includes(s.region)?s.region:'Region unclear',n:0,mine:1,note:String(s.why||'').slice(0,400),reports:[]};CAT.push(l);BY[l.id]=l}
+  else l=BY[s.line];
+  if(!l)continue;
+  if(okUrl(s.url))l.reports.push([(()=>{try{return new URL(s.url).hostname.replace(/^www\./,'')}catch{return 'Report'}})()+', added by a visitor',s.url]);
+  if(okLL(s.lat,s.lon)&&(!l.at||l.approx)){l.at=[s.lat,s.lon];l.approx=1;if(l.mine||l.region==='Region unclear')l.region=regionOf(s.lat,s.lon)}
+ }
+ CAT.sort((a,b)=>ORDER.indexOf(a.region)-ORDER.indexOf(b.region)||b.n-a.n||a.name.localeCompare(b.name));
+}
+
+// ---- map
+const box=$('mapbox'),cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,raf=0,col={};
+const colors=()=>{const e=document.createElement('i');document.body.append(e);for(const k of['sea','land','ice','lake','road','shore','topo','ink','mute']){e.style.color=`var(--${k})`;col[k]=getComputedStyle(e).color}e.remove()};
+const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})};
+const X0=-155000,X1=140000,Y0=-92700,Y1=132980;
+function clamp(){view.s=Math.min(.5,Math.max(Math.max(W/(X1-X0),H/(Y1-Y0)),view.s));const hw=W/2/view.s,hh=H/2/view.s;view.x=Math.min(X1-hw,Math.max(X0+hw,view.x));view.y=Math.min(Y1-hh,Math.max(Y0+hh,view.y))}
+function paint(){
+ if(!W)return;clamp();const r=Math.min(2,devicePixelRatio||1),s=view.s,far=s<.035,T=topo();
+ cx.setTransform(1,0,0,1,0,0);cx.fillStyle=col.sea;cx.fillRect(0,0,cv.width,cv.height);
+ if(G){cx.setTransform(r*s,0,0,r*s,r*(W/2-view.x*s),r*(H/2-view.y*s));cx.lineJoin='round';
+  const L=s<.008?P.landz:far?P.land0:P.land;cx.fillStyle=col.land;cx.fill(L,'evenodd');cx.fillStyle=col.ice;cx.globalAlpha=s>.15?.38:s>.06?.6:1;cx.fill(far?P.ice0:P.ice,'evenodd');cx.globalAlpha=1;
+  relief();
+  cx.strokeStyle=col.topo;for(const t of T){cx.globalAlpha=.85;cx.lineWidth=1.1/s;if(s>=.045)cx.stroke(t.a);cx.globalAlpha=.6;cx.lineWidth=.8/s;if(s>=.085)cx.stroke(t.b);cx.globalAlpha=.45;cx.lineWidth=.6/s;if(s>=.2&&t.c)cx.stroke(t.c)}cx.globalAlpha=1;
+  cx.strokeStyle=col.lake;cx.lineWidth=.8/s;cx.globalAlpha=.7;if(s>.007)cx.stroke(P.river);cx.globalAlpha=1;cx.fillStyle=col.lake;cx.fill(P.lake,'evenodd');
+  cx.strokeStyle=col.shore;cx.lineWidth=.7/s;cx.stroke(L);cx.strokeStyle=col.road;cx.lineWidth=(far?1.4:2)/s;cx.globalAlpha=Math.max(0,Math.min(1,(.085-s)/.03));if(cx.globalAlpha)cx.stroke(P.road);cx.globalAlpha=1}
+ cx.setTransform(r,0,0,r,0,0);pins(T);
+}
+const scr=(la,lo)=>{const[x,y]=toXY(la,lo);return[(x-view.x)*view.s+W/2,(y-view.y)*view.s+H/2]};
+const pinEls=new Map;
+function pins(T){
+ const on=CAT.filter(l=>l.at).map(l=>{const[x,y]=scr(...l.at);return{l,x,y}}).filter(p=>p.x>-20&&p.y>-20&&p.x<W+20&&p.y<H+20).sort((a,b)=>(b.l.id===sel)-(a.l.id===sel)||b.l.n-a.l.n);
+ const cl=[];for(const p of on){const c=p.l.id===sel?null:cl.find(c=>c.m[0].l.id!==sel&&Math.hypot(c.x-p.x,c.y-p.y)<27);if(c)c.m.push(p);else cl.push({x:p.x,y:p.y,m:[p]})}
+ cx.font='600 14px Overpass,sans-serif';const busy=cl.map(c=>[c.x-14,c.y-12,c.x+14,c.y+12]);
+ const hit=b=>busy.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+ const used=new Set;
+ for(const c of cl){
+  const one=c.m.length===1,l=c.m[0].l,key=one?l.id:'c:'+c.m.map(m=>m.l.id).sort().join();used.add(key);
+  let e=pinEls.get(key);if(!e){e=document.createElement('button');e.innerHTML='<i></i><span></span>';e.onclick=ev=>{ev.stopPropagation();if(moved)return;e._go()};$('pins').append(e);pinEls.set(key,e)}
+  e._go=one?()=>pick(l.id,true):()=>fit(c.m.map(m=>m.l.at));
+  e.className='pin'+(one?(picks.includes(l.id)?' mine':'')+(l.id===sel?' sel':''):' many');
+  e.style.transform=`translate(${c.x}px,${c.y}px)`;e.style.zIndex=l.id===sel?3:one?1:2;
+  e.firstChild.textContent=one?'':c.m.length;let t='';
+  if(one){const w=cx.measureText(l.name).width,b=[c.x+15,c.y-9,c.x+32+w,c.y+9];if((l.id===sel||!hit(b))&&b[2]<W-4){t=l.name;busy.push(b)}}
+  e.lastChild.textContent=t;e.setAttribute('aria-label',one?l.name:c.m.length+' lines, zoom in');e.title=one?l.name:c.m.map(m=>m.l.name).join('\n');
+ }
+ for(const[k,e]of pinEls)if(!used.has(k)){e.remove();pinEls.delete(k)}
+ cx.textBaseline='middle';cx.lineJoin='round';
+ for(const[n,la,lo,z]of TOWNS){if(view.s<[0,0,.02,.034][z])continue;const[x,y]=scr(la,lo);if(x<0||y<0||x>W||y>H)continue;cx.font='400 13px Overpass,sans-serif';const w=cx.measureText(n).width,b=[x-4,y-8,x+w+10,y+8];if(hit(b))continue;busy.push(b);cx.fillStyle=col.ink;cx.fillRect(x-2.5,y-2.5,5,5);cx.strokeStyle=col.land;cx.lineWidth=3;cx.strokeText(n,x+7,y+1);cx.fillText(n,x+7,y+1)}
+ if(view.s>=.1){cx.font='600 12px Overpass,sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle=col.land;cx.fillStyle=col.topo;const put=[];
+  for(const t of T)for(const[lx,ly,a,e]of t.l){if(e%1000&&view.s<.2)continue;const x=(lx-view.x)*view.s+W/2,y=(ly-view.y)*view.s+H/2;if(x<20||y<14||x>W-20||y>H-14||hit([x-17,y-8,x+17,y+8])||put.some(p=>Math.hypot(p[0]-x,p[1]-y)<(p[2]===e?150:62)))continue;put.push([x,y,e]);cx.save();cx.translate(x,y);cx.rotate(a);const n=e.toLocaleString('en-US');cx.strokeText(n,0,1);cx.fillText(n,0,1);cx.restore()}
+  cx.textAlign='start'}
+}
+let anim=0;
+function go(x,y,s){cancelAnimationFrame(anim);if(matchMedia('(prefers-reduced-motion:reduce)').matches){Object.assign(view,{x,y,s});return draw()}
+ const a={...view},t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/450),e=1-(1-k)**3;view.s=a.s*(s/a.s)**e;view.x=a.x+(x-a.x)*e;view.y=a.y+(y-a.y)*e;draw();if(k<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+function fit(pts,now){const q=pts.map(p=>toXY(...p)),X=q.map(p=>p[0]),Y=q.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+ const s=Math.min(.3,(W-130)/Math.max(x1-x0,60),(H-110)/Math.max(y1-y0,60));const a=[(x0+x1)/2,(y0+y1)/2,s];if(now){[view.x,view.y,view.s]=a;draw()}else go(...a)}
+const HOME=[[62.0,-151.3],[60.0,-145.2]],ALL=[[70.6,-178],[53.5,-131.5]];
+function zoom(f,px=W/2,py=H/2){cancelAnimationFrame(anim);const wx=view.x+(px-W/2)/view.s,wy=view.y+(py-H/2)/view.s;view.s*=f;clamp();view.x=wx-(px-W/2)/view.s;view.y=wy-(py-H/2)/view.s;draw()}
+$('zin').onclick=()=>zoom(1.7);$('zout').onclick=()=>zoom(1/1.7);
+$('jump').innerHTML='<option value="home">Southcentral</option><option value="all">All of Alaska</option>';
+$('jump').onchange=e=>{const v=e.target.value;if(v==='home')fit(HOME);else if(v==='all')fit(ALL);else fit(CAT.filter(l=>l.region===v&&l.at).map(l=>l.at))};
+const ptr=new Map;let moved=false,pd=0;
+box.addEventListener('pointerdown',e=>{if(e.target.closest('.ctl,#jump,#banner'))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=false;cancelAnimationFrame(anim)});
+addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];
+ if(ptr.size===1){if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;box.classList.add('drag');view.x-=dx/view.s;view.y-=dy/view.s;ptr.set(e.pointerId,[e.clientX,e.clientY]);draw()}
+ else{moved=true;ptr.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=box.getBoundingClientRect();if(pd)zoom(d/pd,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);pd=d}});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{ptr.delete(e.pointerId);pd=0;if(!ptr.size)box.classList.remove('drag')});
+box.addEventListener('click',e=>{if(!picking||moved||e.target.closest('.ctl,#jump,#banner'))return;const r=box.getBoundingClientRect(),[la,lo]=toLL(view.x+(e.clientX-r.left-W/2)/view.s,view.y+(e.clientY-r.top-H/2)/view.s);$('f-loc').value=la.toFixed(4)+', '+lo.toFixed(4);locNote();setPick(false);snap()},true);
+box.addEventListener('wheel',e=>{if(innerWidth<880&&!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=box.getBoundingClientRect();zoom(Math.exp(-Math.max(-80,Math.min(80,e.deltaY))*.004),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+box.addEventListener('keydown',e=>{if(e.target!==box)return;const d=70/view.s,m={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[e.key];if(m){view.x+=m[0];view.y+=m[1];draw();e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(1.5);else if(e.key==='-')zoom(1/1.5)});
+function setPick(b){picking=b;$('banner').hidden=!b;box.classList.toggle('pickmode',b);$('pins').style.visibility=b?'hidden':''}
+$('pickbtn').onclick=()=>{setPick(true);box.focus({preventScroll:true})};$('cancelpick').onclick=()=>setPick(false);
+let first=true;const ro=new ResizeObserver(()=>{W=box.clientWidth;H=box.clientHeight;const r=Math.min(2,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;if(first&&W){first=false;fit(HOME,true)}paint()});
+const recolor=()=>{colors();draw()};const mo=new MutationObserver(recolor);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',recolor);
+
+// ---- list
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+let rep=null;
+const repForm=l=>rep?.id!==l.id?'':rep.done?'<p role="status"><b>Report added. Thank you.</b></p>':`<form class="rep" data-rep="1" novalidate><label>Trip report link<span class="sm mute">Must start with https://</span><input class="in" id="r-url" type="url" inputmode="url" maxlength="500" value="${esc(rep.url)}"></label><div class="bar"><button class="btn go" ${rep.busy?'disabled':''}>Submit</button><button class="btn" type="button" data-repx="1">Cancel</button></div><p class="msg" role="status">${esc(rep.msg||'')}</p></form>`;
+function card(l){const at=l.at;return`<div class="more">${l.who?.length?`<p>Nominated by ${esc(l.who.join(', '))}</p>`:''}${l.note?`<p>${esc(l.note)}</p>`:''}${l.reports.length?`<ul>${l.reports.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`:`<p>No trip report linked yet. <a href="https://www.google.com/search?q=${encodeURIComponent(l.name+' ski Alaska trip report')}" target="_blank" rel="noopener">Search for one</a></p>`}
+ ${repForm(l)}<div class="acts">${at?`<a href="https://caltopo.com/map.html#ll=${+at[0]},${+at[1]}&z=13&b=mbt" target="_blank" rel="noopener" style="padding:6px 0">Open in CalTopo</a>`:'<span class="mute" style="padding:6px 0">Not on the map yet</span>'}${rep?.id===l.id&&!rep.done?'':`<button data-info="${esc(l.id)}">Add a report</button>`}${subsList().filter(i=>(i.kind==='line'?i.id:i.line)===l.id&&i.by==='local'&&i.kind==='line').map(i=>`<button data-del="${esc(i.id)}">Remove this line</button>`).join('')}</div></div>`}
+function list(){
+ const q=$('q').value.trim().toLowerCase(),show=CAT.filter(l=>!q||(l.name+' '+l.region).toLowerCase().includes(q));let h='',r='';
+ for(const l of show){if(l.region!==r){r=l.region;h+=`<h3>${esc(r)}</h3>`}
+  const k=picks.indexOf(l.id),bits=[l.mine?'Added by a visitor':plural(l.n,'nomination')];if(l.reports.length)bits.push(plural(l.reports.length,'report'));if(!l.at)bits.push('needs a pin');
+  h+=`<div class="row" id="r-${esc(l.id)}"><div><button class="nm" data-sel="${esc(l.id)}" aria-expanded="${l.id===sel}">${esc(l.name)}<small>${bits.join(', ')}</small></button><button class="add" data-add="${esc(l.id)}" aria-pressed="${k>=0}" aria-label="${k>=0?'Remove '+esc(l.name)+' from':'Add '+esc(l.name)+' to'} my top 10"><i>${k>=0?k+1:'+'}</i></button></div>${l.id===sel?card(l):''}</div>`}
+ const f=document.activeElement,at=f?.id==='r-url'?f.selectionStart:-1;$('list').innerHTML=h||'<p class="mute" style="margin-top:16px">No lines match. You can add it under "My top 10".</p>';if(at>=0){$('r-url')?.focus({preventScroll:true});$('r-url')?.setSelectionRange?.(at,at)}
+}
+$('list').addEventListener('input',e=>{if(e.target.id==='r-url'&&rep)rep.url=e.target.value});
+$('list').addEventListener('submit',e=>{e.preventDefault();if(rep&&!rep.busy)sendReport()});
+function pick(id,fromMap){rep=null;sel=sel===id&&!fromMap?null:id;if(fromMap){$('q').value='';show('lines')}list();draw();const l=BY[sel];if(!l)return;
+ if(fromMap)toRow(id);
+ else if(l.at){const[x,y]=toXY(...l.at);go(x,y,Math.max(view.s,.13))}}
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t){if(d.t==='res'&&who){who=null;results()}show(d.t)}else if(d.sel)pick(d.sel);else if(d.go){show('lines');$('q').value='';sel=null;pick(d.go);toRow(d.go)}
+ else if(d.open){setOpen(!open,true);if(!open)$('top').querySelector('[data-open]')?.focus({preventScroll:true})}
+ else if(d.add){const n=picks.length;toggle(d.add);if(b.classList.contains('p')&&picks.length>n){setOpen(false);$('top').querySelector('[data-open]')?.focus({preventScroll:true})}}
+ else if(d.info){rep={id:d.info,url:'',msg:''};list();$('r-url')?.focus()}
+ else if(d.repx){const id=rep.id;rep=null;list();document.querySelector(`[data-info="${CSS.escape(id)}"]`)?.focus()}
+ else if(d.who)showWho(d.who);else if(d.back)showWho(null);
+ else if(d.del)removeAdd(d.del);});
+$('q').oninput=()=>{list();snap()};
+function show(t){tab=t;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const s of['lines','mine','res'])$('t-'+s).hidden=s!==t;if(t!=='mine'&&picking)setPick(false);if(innerWidth>=880)$('panel').scrollTop=0;else{const y=$('panel').offsetTop-box.offsetHeight;if(scrollY>y)scrollTo(0,y)}snap()}
+
+// ---- my top 10
+const key=a=>JSON.stringify([...a].sort()),myName=()=>$('vname').value.replace(/\s+/g,' ').trim(),dirty=()=>key(picks)!==key(savedPicks||[])||(!!savedPicks?.length&&myName()!==savedName)||unsent().length>0;let savedName='',editing=false,adds=store.get('akl-adds')||[],myCode=store.get('akl-code');{const h=location.hash.match(/^#b=([\w-]{8,60})$/);if(h){if(!myCode)store.set('akl-code',myCode=h[1]);history.replaceState(null,'',location.pathname)}}
+if(!myCode)store.set('akl-code',myCode=Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>x.toString(36)).join(''));
+const unsent=()=>adds.filter(a=>a.kind==='line');
+function changed(m=''){store.set('akl-picks',picks);$('mmsg').textContent=m;mine();list();draw()}
+function toggle(id){const i=picks.indexOf(id);if(i>=0)picks.splice(i,1);else if(picks.length>=10){show('mine');changed('You already have 10. Remove one first.');return}else picks.push(id);changed()}
+// the search and add box opens inside the next empty row
+let open=false,topHtml='';
+function setOpen(b,focus){open=b;if(!b){$('addbox').hidden=true;$('finder').hidden=false;$('pq').value='';if(picking)setPick(false)}mine();$('chooser').hidden=!b;if(b&&focus){$('done').textContent=$('mmsg').textContent='';$('pq').focus({preventScroll:true});const li=$('chooser').parentNode,nav=document.querySelector('nav');for(let i=0;i<2;i++){const a=li.getBoundingClientRect(),d=a.top-nav.getBoundingClientRect().bottom;if(d<0||a.bottom>innerHeight)innerWidth>=880?$('panel').scrollTop+=d:scrollBy(0,d)}}snap()}
+function mine(){
+ $('cnt').textContent=picks.length;
+ const sent=!!savedPicks?.length,locked=sent&&!editing&&!dirty();const first=picks.length,h=Array.from({length:Math.max(10,picks.length)},(_,i)=>{const p=picks[i],shut=open&&i===first;if(!p)return`<li class="mt"><span class="n">${i+1}</span>${locked?'':`<button class="add" data-open="1" aria-expanded="${shut}" aria-label="${shut?'Close search':'Add a line in spot '+(i+1)}"><i>${shut?'&#10005;':'+'}</i></button>`}</li>`;const n=esc(BY[p]?BY[p].name:'Removed line');return`<li><span class="n">${i+1}</span><b>${n}</b>${locked?'':`<span class="mv"><button data-add="${esc(p)}" aria-label="Remove ${n}">&#10005;</button></span>`}</li>`}).join('');
+ if(h!==topHtml){const c=$('chooser'),f=c.contains(document.activeElement)?document.activeElement:null;$('top').after(c);$('top').innerHTML=topHtml=h;c.hidden=!open;if(open)$('top').querySelector('.mt')?.append(c);if(f&&open)f.focus({preventScroll:true})}
+ choose();
+ const s=$('save'),off=!dirty()||!picks.length;s.textContent=sent?'Submit changes':'Submit my votes';s.hidden=$('vbox').hidden=$('how').hidden=locked;$('change').hidden=!locked;$('undo').hidden=!sent||locked;s.disabled=off||busy;$('vnote').hidden=true;
+}
+function choose(){const q=$('pq').value.trim(),n=q.toLowerCase(),m=CAT.filter(l=>!n||(l.name+' '+l.region).toLowerCase().includes(n));
+ $('plist').innerHTML=m.map(l=>{const k=picks.indexOf(l.id);return`<button class="p add-row" data-add="${esc(l.id)}" aria-pressed="${k>=0}"><span>${esc(l.name)}<small>${esc(l.region)}</small></span><span class="add" aria-pressed="${k>=0}" style="flex:none"><i>${k>=0?k+1:'+'}</i></span></button>`}).join('')||(BASE.length?'<p>Nothing on the list matches that.</p>':'');
+ $('newbtn').textContent=q&&!m.length?`Add "${q}" as a new line`:'Not listed? Add a new line'}
+$('pq').oninput=()=>{choose();snap()};
+function openAdd(){if(!open)setOpen(true);$('addbox').hidden=false;$('finder').hidden=true;$('smsg').textContent=$('done').textContent='';if(!$('f-name').value)$('f-name').value=$('pq').value.trim();$('addbox').scrollIntoView({block:'nearest'});$('f-name').focus({preventScroll:true});snap()}
+const closeAdd=()=>setOpen(false);
+$('newbtn').onclick=()=>openAdd();$('closeadd').onclick=closeAdd;
+$('change').onclick=()=>{editing=true;changed();($('top').querySelector('button')||$('vname')).focus({preventScroll:true})};
+$('undo').onclick=()=>{editing=false;if(open)setOpen(false);picks=[...savedPicks];$('vname').value=savedName;changed();$('change').focus({preventScroll:true})};
+$('vname').oninput=()=>{mine();snap()};
+let busy=false;
+$('save').onclick=async()=>{const nm=myName(),p=picks.filter(i=>BY[i]).slice(0,10),more=unsent();busy=true;changed('Sending your votes…');
+ try{await send({name:nm,top:p.map(i=>BY[i].name).join('\n'),more:more.map(addText).join('\n\n')});picks=p;editing=false;$('done').textContent='';if(open)setOpen(false);busy=false;changed('Your votes are in.')}
+ catch{busy=false;changed('Your votes didn\'t go through. Check your connection and try again.')}};
+
+// ---- results
+let who=null;
+function showWho(k){const b=who;who=k;results();if(innerWidth>=880)$('panel').scrollTop=0;else{const y=$('panel').offsetTop-box.offsetHeight;if(scrollY>y)scrollTo(0,y)}(k?$('one').querySelector('button'):$('rh')).focus({preventScroll:true})}
+function results(){
+ const bs=Object.entries(ballots).filter(([,b])=>Array.isArray(b?.picks)&&b.picks.length),vt={},nameOf=b=>String(b.name||'').trim().slice(0,60),lines=b=>[...new Set(b.picks)].filter(i=>BY[i]).slice(0,10);
+ const one=who&&bs.find(([k])=>k===who);if(who&&loaded&&!one)who=null;$('all').hidden=!!one;$('one').hidden=!one;
+ if(one){const p=lines(one[1]),n=nameOf(one[1]);$('oneh').textContent=n?`${n}'s top 10`:'A voter\'s top 10';$('onel').innerHTML=p.map((id,i)=>`<li><span class="n">${i+1}</span><button data-go="${esc(id)}">${esc(BY[id].name)}<small class="mute">${esc(BY[id].region)}</small></button></li>`).join('')}
+ const by={};for(const[k,b]of bs)for(const id of lines(b)){vt[id]=(vt[id]||0)+1;(by[id]??=[]).push([nameOf(b),k])}
+ const voters=id=>by[id].sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])).map(([n,k])=>`<button type="button" data-who="${esc(k)}">${esc(n||'No name')}</button>`).join('');
+ const rows=Object.keys(vt).sort((a,b)=>vt[b]-vt[a]||BY[a].name.localeCompare(BY[b].name)),mx=vt[rows[0]]||1,rk=id=>rows.findIndex(r=>vt[r]===vt[id])+1,lead=rows.filter(r=>vt[r]===mx).length;
+ $('rh').textContent=!rows.length?'No votes yet':lead>1?`${lead} lines are tied for the lead`:BY[rows[0]].name+' leads';
+ $('rs').textContent=rows.length?plural(bs.length,'ballot')+' so far. The current top 10, including ties, is in yellow.':!loaded?'Loading votes…':failed?'The votes didn\'t load. Reload the page to try again.':'Results appear here as soon as someone submits a top 10.';
+ $('rl').innerHTML=rows.map(id=>`<div class="r${rk(id)<=10?' top':''}"><p><button data-go="${esc(id)}">${rk(id)}. ${esc(BY[id].name)}</button><span class="vt"><button type="button" class="sm mute" aria-label="${plural(vt[id],'vote')} for ${esc(BY[id].name)}. Voters are listed next.">${plural(vt[id],'vote')}</button><span class="tip sm">${voters(id)}</span></span></p><div class="t"><i style="width:${vt[id]/mx*100}%"></i></div></div>`).join('');
+}
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'');
+
+// ---- submissions
+function locNote(){const v=$('f-loc').value.trim(),p=parseLL(v);$('locmsg').textContent=p?'Region: '+regionOf(...p):''}
+$('f-loc').addEventListener('input',locNote);$('f-loc').addEventListener('change',()=>{locNote();if($('f-loc').value.trim()&&!parseLL($('f-loc').value))$('locmsg').textContent=BADLOC});
+$('f').addEventListener('input',()=>snap());
+$('f').onsubmit=async e=>{e.preventDefault();const m=$('smsg'),name=tidy($('f-name').value),url=$('f-url').value.trim(),a=$('f-loc').value.trim(),ll=parseLL(a);
+ if(!name)return m.textContent='Give the line a name.';
+ const dup=CAT.find(l=>norm(l.name)===norm(name));if(dup)return m.textContent=dup.name+' is already listed. Close this and search for it, or add a report from the Lines tab.';
+ if(url&&!okUrl(url))return m.textContent='The link needs to start with https://';if(a&&!ll)return m.textContent=BADLOC;
+ const it={id:slugId(name),kind:'line',at:Date.now(),name,region:ll?regionOf(...ll):'Region unclear'},w=$('f-why').value.replace(/\s+/g,' ').trim();if(w)it.why=w;if(url)it.url=url;if(ll)[it.lat,it.lon]=ll;
+ for(const i of['f-name','f-url','f-loc','f-why'])$(i).value='';m.textContent=$('locmsg').textContent='';adds.push(it);const room=picks.length<10&&!picks.includes(it.id);if(room)picks.push(it.id);keepAdds();changed();closeAdd();$('done').textContent=name+(room?' is in your top 10. Submit your votes to add it to the page.':' will be added when you submit your votes. Your top 10 is full, so remove a pick to vote for it.')};
+const removeAdd=id=>{adds=adds.filter(a=>a.id!==id);picks=picks.filter(p=>p!==id);keepAdds();changed()};
+// a report is added inside the line's own details, on the Lines tab
+async function sendReport(){const u=rep.url.trim(),id=rep.id,say=t=>{if(rep?.id===id){rep.msg=t;list()}};if(!u||!okUrl(u))return say(u?'The link needs to start with https://':'Paste a link to the report.');
+ rep.busy=true;say('Sending…');try{await send({more:`Trip report for: ${BY[id].name}\nLink: ${u}`});if(rep?.id===id)rep={id,done:true};list()}catch{if(rep?.id===id)rep.busy=false;say('That didn\'t go through. Try again.')}}
+
+function all(){build();const j=$('jump'),v=j.value;j.innerHTML='<option value="home">Southcentral</option><option value="all">All of Alaska</option>'+ORDER.filter(r=>CAT.some(l=>l.region===r&&l.at)).map(r=>`<option>${esc(r)}</option>`).join('');j.value=v;if(!j.value)j.value='home';list();mine();results();draw()}
+
+// ---- keep place across page updates
+const FI=['q','pq','f-name','f-url','f-loc','f-why','vname'];
+const snap=()=>{try{window.claude?.hot?.snapshot?.(()=>({tab,sel,open,add:!$('addbox').hidden,f:Object.fromEntries(FI.map(i=>[i,$(i).value]))}))}catch{}};
+const restore=d=>{if(!d?.f)return;for(const i of FI)if(d.f[i]!=null)$(i).value=d.f[i];sel=d.sel||null;list();if(d.open||d.add)setOpen(true);if(d.add){$('addbox').hidden=false;$('finder').hidden=true}locNote();choose();show(d.tab==='sub'?'mine':d.tab||'lines');draw()};
+
+// ---- ballots, new lines and reports are saved in Ben's Google Sheet by a small Google script (Code.gs), which sends back every row
+const API='https://script.google.com/macros/s/AKfycbweeBuYyv5Zv1CUBYbNebZ6XDJNcO5YrSWCBfERb8nX2FGb2jsC3CKcXVt2FY7yaFQg/exec';
+async function call(o){const c=new AbortController,t=setTimeout(()=>c.abort(),30000);try{const d=await(await fetch(API,{...o,signal:c.signal,redirect:'follow'})).json();if(!d.ok)throw Error('refused');server=read(d.rows);loaded=true;failed=false}finally{clearTimeout(t)}}
+async function send(b){await call({method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,code:myCode})});sync()}
+// turns the Sheet's rows into ballots and added lines; a later ballot with the same key replaces the earlier one
+function read(rows){const ids={},noms={},ballots={},one=(s,n)=>String(s).replace(/\s+/g,' ').trim().slice(0,n),put=(k,i)=>(noms[k]??={items:[]}).items.push(i),seen=new Set;for(const l of BASE)ids[norm(l.name)]=l.id;
+ for(const r of rows)for(const b of String(r.more||'').replace(/\r/g,'').split(/\n\s*\n/)){const f={};for(const l of b.split('\n')){const m=l.match(/^\s*(New line|Location|Report|Why|Trip report for|Link)\s*:\s*(.*)/i);if(m)f[m[1].toLowerCase()]=m[2].trim()}
+  if(f['new line']){const name=one(f['new line'],80),k=norm(name);if(!k||ids[k])continue;const i={id:slugId(name),kind:'line',name},p=parseLL(f.location||'');if(p)[i.lat,i.lon]=p;if(okUrl(f.report||''))i.url=f.report;if(f.why)i.why=one(f.why,400);ids[k]=i.id;put(r.key,i)}
+  else if(f['trip report for']){const line=ids[norm(f['trip report for'])],u=f.link||'',id='r-'+line+u;if(line&&okUrl(u)&&!seen.has(id)){seen.add(id);put(r.key,{id,kind:'info',line,url:u})}}}
+ for(const r of rows){const p=[...new Set(String(r.top||'').split('\n').map(l=>ids[norm(l)]||ids[norm(l.replace(/^\s*\d+[.)]\s+/,''))]).filter(Boolean))].slice(0,10);if(p.length)ballots[r.key]={name:one(r.name||'',40),picks:p}}
+ return{ballots,noms}}
+const slugId=n=>'u-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const addText=a=>['New line: '+a.name,a.lat&&`Location: ${a.lat}, ${a.lon}`,a.url&&'Report: '+a.url,a.why&&'Why: '+a.why].filter(Boolean).join('\n');
+
+// the code ties a changed ballot to the earlier one; only its hash is public. h53 must match Code.gs.
+function h53(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(16)}
+let failed=false,server={ballots:{},noms:{}};
+function keepAdds(){store.set('akl-adds',adds);sync()}
+function sync(){const k=h53(myCode),s=server.ballots[k],got=new Set(Object.values(server.noms).flatMap(d=>d.items||[]).map(i=>i.id));
+ if(loaded){const n=adds.length;adds=adds.filter(a=>!got.has(a.id)&&!BASE.some(l=>l.id===a.id)&&a.kind==='line');if(adds.length!==n)store.set('akl-adds',adds);
+  }
+ ballots={...server.ballots};noms={...server.noms,local:{items:adds}};
+ const b=s;if(b){const first=!savedPicks?.length;savedPicks=[...b.picks];savedName=b.name||'';if(first&&!myName())$('vname').value=savedName;if(!picks.length&&!editing)picks=[...savedPicks]}else savedPicks=[];
+ all()}
+async function connect(){
+ try{await call()}catch{failed=true;loaded=true}
+ sync();setInterval(()=>{if(!document.hidden&&!busy&&!rep?.busy)call().then(sync,()=>{})},60000);
+}
+colors();ro.observe(box);show('lines');
+(async()=>{
+ try{BASE=await(await fetch('lines.json')).json();all()}catch{$('list').innerHTML='<p>The list of lines didn\'t load. Reload the page to try again.</p>'}
+ const h=window.claude?.hot;if(h?.ready)h.ready(restore);else restore(h?.data);
+ connect();
+ try{const g=await(await fetch('geo.json')).json();for(const k of['landz','land0','land','lake','ice0','ice','river','road'])P[k]=new Path2D(g[k]);G=g;draw()}catch{$('key').hidden=false;$('key').textContent='The base map didn\'t load. Pins still work.'}
+ document.fonts?.ready.then(draw);
+})();
+}
+</script></body></html>
