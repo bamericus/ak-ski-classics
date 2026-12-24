@@ -275,6 +275,8 @@ function list(){
 }
 $('list').addEventListener('input',e=>{if(e.target.id==='r-url'&&rep)rep.url=e.target.value});
 $('list').addEventListener('submit',e=>{e.preventDefault();if(rep&&!rep.busy)sendReport()});
+// brings a line's row to the top of the list, just below the sticky tabs (and the map, on phones)
+function toRow(id){const r=$('r-'+id);if(!r)return;const wide=innerWidth>=880,p=$('panel'),top=(wide?p.getBoundingClientRect().top:box.offsetHeight)+document.querySelector('nav').offsetHeight+8;(wide?p:window).scrollBy({top:r.getBoundingClientRect().top-top,behavior:'instant'})}
 function pick(id,fromMap){rep=null;sel=sel===id&&!fromMap?null:id;if(fromMap){$('q').value='';show('lines')}list();draw();const l=BY[sel];if(!l)return;
  if(fromMap)toRow(id);
  else if(l.at){const[x,y]=toXY(...l.at);go(x,y,Math.max(view.s,.13))}}
