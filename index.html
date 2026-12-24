@@ -67,6 +67,7 @@ main{display:block}
 #panel{background:var(--bg)}
 nav{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;border-bottom:2px solid var(--rule);padding:0 8px}
 @media(max-width:879px){nav{top:max(44vh,280px)}}
+@media(max-width:420px){nav{padding:0 2px!important}nav button{padding:6px 4px!important;font-size:14px!important}}
 nav button{flex:1 1 auto;min-height:48px;padding:6px 8px;border:0;background:none;font-weight:600;color:var(--mute);border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap;font-size:15px}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--pin)}
 .cm{border-top:1px solid var(--rule);padding:12px 0}.cm p{margin:0}.ct{white-space:pre-line;overflow-wrap:anywhere}
@@ -88,7 +89,7 @@ textarea.in{min-height:110px}
 .rep{display:grid;gap:10px;margin:6px 0 10px}.acts{display:flex;flex-wrap:wrap;gap:4px 18px}.acts button{border:0;background:none;padding:6px 0;text-decoration:underline;color:light-dark(#0b6079,#7fd0e4)}
 </style>
 <section id="panel" aria-label="Lines and votes">
- <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My top 10 <b id="cnt">0</b></button><button role="tab" data-t="res">Results</button><button role="tab" data-t="about">About</button></nav>
+ <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My top 10 <b id="cnt">0</b></button><button role="tab" data-t="res">Poll results</button><button role="tab" data-t="about">About</button></nav>
  <div class="tab" id="t-lines"><div class="find"><input class="in" id="q" type="search" placeholder="Search lines" aria-label="Search lines"></div><div id="list"><p class="mute">Loading lines…</p></div>
   <p class="sm mute" style="margin-top:28px">Shoreline: GSHHG. Peak positions: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Topo lines and shading were produced using Copernicus WorldDEM-90 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></div>
 <style>
