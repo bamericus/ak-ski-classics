@@ -264,7 +264,9 @@ const recolor=()=>{colors();draw()};const mo=new MutationObserver(recolor);mo.ob
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 let rep=null;
 const repForm=l=>rep?.id!==l.id?'':rep.done?'<p role="status"><b>Report added. Thank you.</b></p>':`<form class="rep" data-rep="1" novalidate><label>Trip report link<span class="sm mute">Must start with https://</span><input class="in" id="r-url" type="url" inputmode="url" maxlength="500" value="${esc(rep.url)}"></label><div class="bar"><button class="btn go" ${rep.busy?'disabled':''}>Submit</button><button class="btn" type="button" data-repx="1">Cancel</button></div><p class="msg" role="status">${esc(rep.msg||'')}</p></form>`;
-function card(l){const at=l.at;return`<div class="more">${l.who?.length?`<p>Nominated by ${esc(l.who.join(', '))}</p>`:''}${l.note?`<p>${esc(l.note)}</p>`:''}${l.reports.length?`<ul>${l.reports.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`:`<p>No trip report linked yet. <a href="https://www.google.com/search?q=${encodeURIComponent(l.name+' ski Alaska trip report')}" target="_blank" rel="noopener">Search for one</a></p>`}
+// "later" in lines.json marks lines nominated after the Facebook thread
+const names=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+function card(l){const at=l.at;return`<div class="more">${l.who?.length?`<p>${l.later?'Nominated':'Originally nominated'} by ${esc(names(l.who))}${l.later?'':' on Facebook'}.</p>`:''}${l.note?`<p>${esc(l.note)}</p>`:''}${l.reports.length?`<ul>${l.reports.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`:`<p>No trip report linked yet. <a href="https://www.google.com/search?q=${encodeURIComponent(l.name+' ski Alaska trip report')}" target="_blank" rel="noopener">Search for one</a></p>`}
  ${repForm(l)}<div class="acts">${at?`<a href="https://caltopo.com/map.html#ll=${+at[0]},${+at[1]}&z=13&b=mbt" target="_blank" rel="noopener" style="padding:6px 0">Open in CalTopo</a>`:'<span class="mute" style="padding:6px 0">Not on the map yet</span>'}${rep?.id===l.id&&!rep.done?'':`<button data-info="${esc(l.id)}">Add a report</button>`}${subsList().filter(i=>(i.kind==='line'?i.id:i.line)===l.id&&i.by==='local'&&i.kind==='line').map(i=>`<button data-del="${esc(i.id)}">Remove this line</button>`).join('')}</div></div>`}
 function list(){
  const q=$('q').value.trim().toLowerCase(),show=CAT.filter(l=>!q||(l.name+' '+l.region).toLowerCase().includes(q));let h='',r='';
@@ -275,8 +277,8 @@ function list(){
 }
 $('list').addEventListener('input',e=>{if(e.target.id==='r-url'&&rep)rep.url=e.target.value});
 $('list').addEventListener('submit',e=>{e.preventDefault();if(rep&&!rep.busy)sendReport()});
-// brings a line's row to the top of the list, just below the sticky tabs (and the map, on phones)
-function toRow(id){const r=$('r-'+id);if(!r)return;const wide=innerWidth>=880,p=$('panel'),top=(wide?p.getBoundingClientRect().top:box.offsetHeight)+document.querySelector('nav').offsetHeight+8;(wide?p:window).scrollBy({top:r.getBoundingClientRect().top-top,behavior:'instant'})}
+// centers a line's row and details in the visible part of the list, below the sticky tabs (and the map, on phones)
+function toRow(id){const r=$('r-'+id);if(!r)return;const wide=innerWidth>=880,p=$('panel'),b=p.getBoundingClientRect(),top=(wide?b.top:box.offsetHeight)+document.querySelector('nav').offsetHeight,bot=wide?b.bottom:innerHeight,q=r.getBoundingClientRect();(wide?p:window).scrollBy({top:q.top-top-Math.max(8,(bot-top-q.height)/2),behavior:'instant'})}
 function pick(id,fromMap){rep=null;sel=sel===id&&!fromMap?null:id;if(fromMap){$('q').value='';show('lines')}list();draw();const l=BY[sel];if(!l)return;
  if(fromMap)toRow(id);
  else if(l.at){const[x,y]=toXY(...l.at);go(x,y,Math.max(view.s,.13))}}
