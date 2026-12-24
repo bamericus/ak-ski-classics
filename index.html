@@ -69,6 +69,7 @@ nav{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;border-bot
 @media(max-width:879px){nav{top:max(44vh,280px)}}
 nav button{flex:1 1 auto;min-height:48px;padding:6px 8px;border:0;background:none;font-weight:600;color:var(--mute);border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap;font-size:15px}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--pin)}
+.cm{border-top:1px solid var(--rule);padding:12px 0}.cm p{margin:0}.ct{white-space:pre-line;overflow-wrap:anywhere}
 nav b{background:var(--pick);color:#10262e;border-radius:10px;padding:1px 7px;font-size:13px}
 .tab{padding:16px 18px 48px}.tab[hidden]{display:none}
 .find{display:flex;gap:8px;margin-bottom:6px}
@@ -87,9 +88,8 @@ textarea.in{min-height:110px}
 .rep{display:grid;gap:10px;margin:6px 0 10px}.acts{display:flex;flex-wrap:wrap;gap:4px 18px}.acts button{border:0;background:none;padding:6px 0;text-decoration:underline;color:light-dark(#0b6079,#7fd0e4)}
 </style>
 <section id="panel" aria-label="Lines and votes">
- <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My top 10 <b id="cnt">0</b></button><button role="tab" data-t="res">Results</button></nav>
+ <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My top 10 <b id="cnt">0</b></button><button role="tab" data-t="res">Results</button><button role="tab" data-t="about">About</button></nav>
  <div class="tab" id="t-lines"><div class="find"><input class="in" id="q" type="search" placeholder="Search lines" aria-label="Search lines"></div><div id="list"><p class="mute">Loading lines…</p></div>
-  <h3 style="margin-top:36px">What is a Classic?</h3><p>Roper and Steck (1979) defined this as: the peak or route should</p><ol style="margin:6px 0 0;padding-left:24px"><li>appear striking from afar,</li><li>have a noteworthy history, and</li><li>offer climbing/skiing of excellent quality.</li></ol>
   <p class="sm mute" style="margin-top:28px">Shoreline: GSHHG. Peak positions: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Topo lines and shading were produced using Copernicus WorldDEM-90 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></div>
 <style>
 #top{list-style:none;padding:0;margin:14px 0}
@@ -130,6 +130,8 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
   <label id="vbox" style="margin-bottom:14px">Your name<span class="sm mute">Optional. Shown with your votes and any lines you add.</span><input class="in" id="vname" maxlength="40" autocomplete="name"></label><div class="bar"><button class="btn go" id="save" type="button">Submit my votes</button><button class="btn" id="change" type="button" hidden>Change my ballot</button><button class="btn" id="undo" type="button" hidden>Cancel</button></div><p class="msg" id="mmsg" role="status"></p><p class="sm mute" id="vnote" style="margin-top:10px"></p>
   </div>
  <div class="tab" id="t-res" hidden><div id="one" hidden><button class="btn" type="button" data-back="1">Back to results</button><h2 id="oneh" style="margin-top:18px"></h2><ul id="onel"></ul></div><div id="all"><h2 id="rh" tabindex="-1" style="outline:0">Results</h2><p class="mute" id="rs"></p><div id="rl" style="margin-top:12px"></div></div></div>
+ <div class="tab" id="t-about" hidden><h2>What is a Classic?</h2><p>Roper and Steck (1979) defined this as: the peak or route should</p><ol style="margin:6px 0 0;padding-left:24px"><li>appear striking from afar,</li><li>have a noteworthy history, and</li><li>offer climbing/skiing of excellent quality.</li></ol>
+  <h2 style="margin-top:36px">Comments</h2><form id="cf" novalidate><label>Your name<span class="sm mute">Optional</span><input class="in" id="c-name" maxlength="40" autocomplete="name"></label><label>Comment<textarea class="in" id="c-text" maxlength="1000"></textarea></label><div class="bar"><button class="btn go" id="c-go">Post comment</button></div><p class="msg" id="cmsg" role="status" style="margin:0"></p></form><div id="cl" style="margin-top:20px"></div></div>
 </section></main>
 <script>
 {
@@ -283,7 +285,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(d.who)showWho(d.who);else if(d.back)showWho(null);
  else if(d.del)removeAdd(d.del);});
 $('q').oninput=()=>{list();snap()};
-function show(t){tab=t;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const s of['lines','mine','res'])$('t-'+s).hidden=s!==t;if(t!=='mine'&&picking)setPick(false);if(innerWidth>=880)$('panel').scrollTop=0;else{const y=$('panel').offsetTop-box.offsetHeight;if(scrollY>y)scrollTo(0,y)}snap()}
+function show(t){tab=t;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const s of['lines','mine','res','about'])$('t-'+s).hidden=s!==t;if(t==='about'&&!$('c-name').value)$('c-name').value=myName();if(t!=='mine'&&picking)setPick(false);if(innerWidth>=880)$('panel').scrollTop=0;else{const y=$('panel').offsetTop-box.offsetHeight;if(scrollY>y)scrollTo(0,y)}snap()}
 
 // ---- my top 10
 const key=a=>JSON.stringify([...a].sort()),myName=()=>$('vname').value.replace(/\s+/g,' ').trim(),dirty=()=>key(picks)!==key(savedPicks||[])||(!!savedPicks?.length&&myName()!==savedName)||unsent().length>0;let savedName='',editing=false,adds=store.get('akl-adds')||[],myCode=store.get('akl-code');{const h=location.hash.match(/^#b=([\w-]{8,60})$/);if(h){if(!myCode)store.set('akl-code',myCode=h[1]);history.replaceState(null,'',location.pathname)}}
@@ -347,7 +349,15 @@ const removeAdd=id=>{adds=adds.filter(a=>a.id!==id);picks=picks.filter(p=>p!==id
 async function sendReport(){const u=rep.url.trim(),id=rep.id,say=t=>{if(rep?.id===id){rep.msg=t;list()}};if(!u||!okUrl(u))return say(u?'The link needs to start with https://':'Paste a link to the report.');
  rep.busy=true;say('Sending…');try{await send({more:`Trip report for: ${BY[id].name}\nLink: ${u}`});if(rep?.id===id)rep={id,done:true};list()}catch{if(rep?.id===id)rep.busy=false;say('That didn\'t go through. Try again.')}}
 
-function all(){build();const j=$('jump'),v=j.value;j.innerHTML='<option value="home">Southcentral</option><option value="all">All of Alaska</option>'+ORDER.filter(r=>CAT.some(l=>l.region===r&&l.at)).map(r=>`<option>${esc(r)}</option>`).join('');j.value=v;if(!j.value)j.value='home';list();mine();results();draw()}
+// ---- comments, saved in the same Sheet
+function comments(){const c=server.comments,day=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?'':t.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})};
+ $('cl').innerHTML=c.map(x=>`<div class="cm"><p><b>${esc(x.name||'No name')}</b>${x.day?` <span class="sm mute">${esc(day(x.day))}</span>`:''}</p><p class="ct">${esc(x.text)}</p></div>`).join('')||`<p class="mute">${!loaded?'Loading comments…':failed?'The comments didn\'t load. Reload the page to try again.':'No comments yet.'}</p>`}
+$('cf').onsubmit=async e=>{e.preventDefault();const m=$('cmsg'),text=$('c-text').value.replace(/\r/g,'').replace(/\n\s*\n/g,'\n').trim(),name=$('c-name').value.replace(/\s+/g,' ').trim(),d=new Date,p=n=>String(n).padStart(2,'0');
+ if(!text)return m.textContent='Write a comment first.';
+ $('c-go').disabled=true;m.textContent='Posting…';
+ try{await send({name,more:`Comment (${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}): ${text}`});$('c-text').value='';m.textContent='Your comment is up.'}catch{m.textContent='That didn\'t go through. Check your connection and try again.'}finally{$('c-go').disabled=false}};
+
+function all(){comments();build();const j=$('jump'),v=j.value;j.innerHTML='<option value="home">Southcentral</option><option value="all">All of Alaska</option>'+ORDER.filter(r=>CAT.some(l=>l.region===r&&l.at)).map(r=>`<option>${esc(r)}</option>`).join('');j.value=v;if(!j.value)j.value='home';list();mine();results();draw()}
 
 // ---- keep place across page updates
 const FI=['q','pq','f-name','f-url','f-loc','f-why','vname'];
@@ -359,19 +369,20 @@ const API='https://script.google.com/macros/s/AKfycbweeBuYyv5Zv1CUBYbNebZ6XDJNcO
 async function call(o){const c=new AbortController,t=setTimeout(()=>c.abort(),30000);try{const d=await(await fetch(API,{...o,signal:c.signal,redirect:'follow'})).json();if(!d.ok)throw Error('refused');server=read(d.rows);loaded=true;failed=false}finally{clearTimeout(t)}}
 async function send(b){await call({method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,code:myCode})});sync()}
 // turns the Sheet's rows into ballots and added lines; a later ballot with the same key replaces the earlier one
-function read(rows){const ids={},noms={},ballots={},one=(s,n)=>String(s).replace(/\s+/g,' ').trim().slice(0,n),put=(k,i)=>(noms[k]??={items:[]}).items.push(i),seen=new Set;for(const l of BASE)ids[norm(l.name)]=l.id;
- for(const r of rows)for(const b of String(r.more||'').replace(/\r/g,'').split(/\n\s*\n/)){const f={};for(const l of b.split('\n')){const m=l.match(/^\s*(New line|Location|Report|Why|Trip report for|Link)\s*:\s*(.*)/i);if(m)f[m[1].toLowerCase()]=m[2].trim()}
+function read(rows){const comments=[],ids={},noms={},ballots={},one=(s,n)=>String(s).replace(/\s+/g,' ').trim().slice(0,n),put=(k,i)=>(noms[k]??={items:[]}).items.push(i),seen=new Set;for(const l of BASE)ids[norm(l.name)]=l.id;
+ for(const r of rows)for(const b of String(r.more||'').replace(/\r/g,'').split(/\n\s*\n/)){const c=b.match(/^\s*Comment(?: \((\d{4}-\d\d-\d\d)\))?:\s*([\s\S]+)/);if(c){comments.unshift({name:one(r.name||'',40),day:c[1],text:c[2].trim().slice(0,1000)});continue}
+  const f={};for(const l of b.split('\n')){const m=l.match(/^\s*(New line|Location|Report|Why|Trip report for|Link)\s*:\s*(.*)/i);if(m)f[m[1].toLowerCase()]=m[2].trim()}
   if(f['new line']){const name=one(f['new line'],80),k=norm(name);if(!k||ids[k])continue;const i={id:slugId(name),kind:'line',name},p=parseLL(f.location||'');if(p)[i.lat,i.lon]=p;if(okUrl(f.report||''))i.url=f.report;if(f.why)i.why=one(f.why,400);ids[k]=i.id;put(r.key,i)}
   else if(f['trip report for']){const line=ids[norm(f['trip report for'])],u=f.link||'',id='r-'+line+u;if(line&&okUrl(u)&&!seen.has(id)){seen.add(id);put(r.key,{id,kind:'info',line,url:u})}}}
  for(const r of rows){const p=[...new Set(String(r.top||'').split('\n').map(l=>ids[norm(l)]||ids[norm(l.replace(/^\s*\d+[.)]\s+/,''))]).filter(Boolean))].slice(0,10);if(p.length)ballots[r.key]={name:one(r.name||'',40),picks:p}}
  for(const r of rows){const n=one(r.name||'',40);if(n&&noms[r.key])noms[r.key].name=n}
- return{ballots,noms}}
+ return{ballots,noms,comments}}
 const slugId=n=>'u-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const addText=a=>['New line: '+a.name,a.lat&&`Location: ${a.lat}, ${a.lon}`,a.url&&'Report: '+a.url,a.why&&'Why: '+a.why].filter(Boolean).join('\n');
 
 // the code ties a changed ballot to the earlier one; only its hash is public. h53 must match Code.gs.
 function h53(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(16)}
-let failed=false,server={ballots:{},noms:{}};
+let failed=false,server={ballots:{},noms:{},comments:[]};
 function keepAdds(){store.set('akl-adds',adds);sync()}
 function sync(){const k=h53(myCode),s=server.ballots[k],got=new Set(Object.values(server.noms).flatMap(d=>d.items||[]).map(i=>i.id));
  if(loaded){const n=adds.length;adds=adds.filter(a=>!got.has(a.id)&&!BASE.some(l=>l.id===a.id)&&a.kind==='line');if(adds.length!==n)store.set('akl-adds',adds);
