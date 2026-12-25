@@ -117,6 +117,7 @@ textarea.in{min-height:110px}
 .r p{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .r .t{height:12px;margin-top:5px;background:var(--fill)}.r .t i{display:block;height:100%;background:var(--pin)}
 .r.top .t i{background:var(--pick)}
+#vl h3{margin:18px 0 4px}#vl ol{margin:0;padding-left:26px}#vl button{border:0;background:none;padding:0;min-height:30px;text-align:start}#vl button:hover{text-decoration:underline;text-underline-offset:3px}
 h2{font-size:24px;line-height:1.1;font-weight:800;margin-bottom:6px}
 form{display:grid;gap:14px;margin-top:14px}
 label{display:grid;gap:4px;font-weight:600}label .sm{font-weight:400}
@@ -134,7 +135,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
    <div class="bar"><button class="btn go" id="send">Submit</button></div><p class="msg" id="smsg" role="status"></p></form></div></div><p class="msg" id="done" role="status"></p>
   <label id="vbox" style="margin-bottom:14px">Your name<span class="sm mute">Optional. Shown with your votes.</span><input class="in" id="vname" maxlength="40" autocomplete="name"></label><div class="bar"><button class="btn go" id="save" type="button">Submit my votes</button><button class="btn" id="change" type="button" hidden>Change my ballot</button><button class="btn" id="undo" type="button" hidden>Cancel</button></div><p class="msg" id="mmsg" role="status"></p><p class="sm mute" id="vnote" style="margin-top:10px"></p>
   </div>
- <div class="tab" id="t-res" hidden><div id="one" hidden><button class="btn" type="button" data-back="1">Back to results</button><h2 id="oneh" style="margin-top:18px"></h2><ul id="onel"></ul></div><div id="all"><h2 id="rh" tabindex="-1" style="outline:0">Results</h2><p class="mute" id="rs"></p><div id="rl" style="margin-top:12px"></div></div></div>
+ <div class="tab" id="t-res" hidden><div id="one" hidden><button class="btn" type="button" data-back="1">Back to results</button><h2 id="oneh" style="margin-top:18px"></h2><ul id="onel"></ul></div><div id="all"><h2 id="rh" tabindex="-1" style="outline:0">Results</h2><p class="mute" id="rs"></p><div id="rl" style="margin-top:12px"></div><p class="sm mute" id="rt" style="margin-top:10px"></p><h2 id="vh" style="margin-top:36px">Everyone's top 10</h2><div id="vl"></div></div></div>
  <div class="tab" id="t-about" hidden><h2>How to use this page</h2><ul style="margin:6px 0 0;padding-left:20px;display:grid;gap:8px"><li>Click a red dot or a name in the list to see who nominated a line and read trip reports. Numbered dots are several lines close together.</li><li><b>Please only vote for lines you’ve skied.</b></li><li>Is your favorite line missing? Right-click the map, or use the button at the bottom of the Lines tab.</li><li>Have a trip report? Open the line and choose "Add a report."</li></ul>
   <h2 style="margin-top:36px">What is a Classic?</h2><p>In <i>Fifty Classic Climbs of North America</i>, Roper and Steck (1979) defined Classics as meeting the following criteria:</p><ol style="margin:6px 0 0;padding-left:24px"><li>appear striking from afar,</li><li>have a noteworthy history, and</li><li>offer climbing/skiing of excellent quality.</li></ol>
   <p style="margin-top:20px">The website was made by Ben Americus using comments from a great <a href="https://www.facebook.com/groups/583971298332539/permalink/2255306161199036/" target="_blank" rel="noopener">2019 Facebook thread</a>.</p>
@@ -357,8 +358,12 @@ function results(){
  const voters=id=>by[id].sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])).map(([n,k])=>`<button type="button" data-who="${esc(k)}">${esc(n||'No name')}</button>`).join('');
  const rows=Object.keys(vt).sort((a,b)=>vt[b]-vt[a]||BY[a].name.localeCompare(BY[b].name)),mx=vt[rows[0]]||1,rk=id=>rows.findIndex(r=>vt[r]===vt[id])+1,lead=rows.filter(r=>vt[r]===mx).length;
  $('rh').textContent=!rows.length?'No votes yet':lead>1?`${lead} lines are tied for the lead`:BY[rows[0]].name+' leads';
- $('rs').textContent=rows.length?plural(bs.length,'ballot')+' so far. The current top 10, including ties, is in yellow.':!loaded?'Loading votes…':failed?'The votes didn\'t load. Reload the page to try again.':'Results appear here as soon as someone submits a top 10.';
- $('rl').innerHTML=rows.map(id=>`<div class="r${rk(id)<=10?' top':''}"><p><button data-go="${esc(id)}">${rk(id)}. ${esc(BY[id].name)}</button><span class="vt"><button type="button" class="sm mute" aria-label="${plural(vt[id],'vote')} for ${esc(BY[id].name)}. Voters are listed next.">${plural(vt[id],'vote')}</button><span class="tip sm">${voters(id)}</span></span></p><div class="t"><i style="width:${vt[id]/mx*100}%"></i></div></div>`).join('');
+ $('rs').textContent=rows.length?plural(bs.length,'ballot')+' so far.':!loaded?'Loading votes…':failed?'The votes didn\'t load. Reload the page to try again.':'Results appear here as soon as someone submits a top 10.';
+ const cut=rows.slice(10).filter(id=>rk(id)<=10).length;$('rt').hidden=!cut;$('rt').textContent=cut?`${plural(cut,'more line')} ${cut>1?'are':'is'} tied for number ${rk(rows[9])}. Ties are listed alphabetically.`:'';
+ $('rl').innerHTML=rows.slice(0,10).map(id=>`<div class="r top"><p><button data-go="${esc(id)}">${rk(id)}. ${esc(BY[id].name)}</button><span class="vt"><button type="button" class="sm mute" aria-label="${plural(vt[id],'vote')} for ${esc(BY[id].name)}. Voters are listed next.">${plural(vt[id],'vote')}</button><span class="tip sm">${voters(id)}</span></span></p><div class="t"><i style="width:${vt[id]/mx*100}%"></i></div></div>`).join('');
+ // every ballot, by name; ballots without a name go last
+ const all=bs.map(([,b])=>[nameOf(b),lines(b)]).filter(v=>v[1].length).sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0],undefined,{sensitivity:'base'}));$('vh').hidden=!all.length;
+ $('vl').innerHTML=all.map(([n,p])=>`<h3>${esc(n||'No name')}</h3><ol>${p.map(id=>`<li><button type="button" data-go="${esc(id)}">${esc(BY[id].name)}</button></li>`).join('')}</ol>`).join('');
 }
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'');
 
