@@ -1,5 +1,5 @@
 /** @OnlyCurrentDoc */
-// Classic Ski Lines of Alaska: saves ballots to this Sheet and sends the results back to the page.
+// Alaska’s favorite ski line: saves ballots to this Sheet and sends the results back to the page.
 // Ballot codes never leave the Sheet; the page only gets a scrambled version of them.
 const TAB = 'Form Responses 1';
 

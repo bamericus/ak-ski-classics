@@ -1,4 +1,4 @@
-# Classic Ski Lines of Alaska
+# Alaska’s favorite ski line
 
 Map and top-10 vote: https://bamericus.github.io/ak-ski-classics/
 
