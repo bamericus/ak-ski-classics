@@ -36,6 +36,7 @@
 {"id":"government-peak-north-face","name":"Government Peak, North Face","region":"Hatcher Pass","n":1,"at":[61.7342,-149.3017],"reports":[["Mike Records, 2014","http://www.mikerecords.com/2014/03/cold-smoke-three-days-in-talkeetnas.html"]],"who":["Patrick McCormick"]},
 {"id":"lynx-peak","name":"Lynx Peak","region":"Hatcher Pass","n":1,"at":[61.8523,-149.1206],"note":"Listed as just \"lynx\"; read as Lynx Peak.","reports":[["Mike Records, 2020","http://www.mikerecords.com/2020/01/lynx-peak-1112020.html"]],"who":["James Kase"]},
 {"id":"the-pinnacle","name":"The Pinnacle","region":"Hatcher Pass","n":1,"at":[61.8066,-149.2758],"approx":1,"reports":[["Mike Records, 2020","http://www.mikerecords.com/2020/01/the-pinnacle-142020.html"]],"who":["James Kase"]},
+{"id":"gold-spine","name":"Gold Spine","region":"Hatcher Pass","n":1,"at":[61.792,-149.30012],"later":1,"who":["Benjamin Americus"]},
 {"id":"mount-ascension","name":"Mount Ascension","region":"Summit Lake and Seward","n":1,"at":[60.2583,-149.4983],"reports":[["Zack Fields","https://zackfields.blogspot.com/2017/04/mt-ascension-ski.html"]],"who":["Gabe Realson"]},
 {"id":"mount-marathon","name":"Mount Marathon","region":"Summit Lake and Seward","n":1,"at":[60.1133,-149.5083],"who":["Keith Sanfacon"]},
 {"id":"spirit-walker","name":"Spirit Walker","region":"Summit Lake and Seward","n":1,"at":[60.6592,-149.3817],"reports":[["Mike Records, 2025","https://www.mikerecords.com/2025/02/spirit-walker-02122025.html"]],"who":["James Kase"]},
