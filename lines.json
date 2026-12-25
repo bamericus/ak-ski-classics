@@ -78,7 +78,7 @@
 {"id":"the-sphinx","name":"The Sphinx, Southeast Ridge","region":"Cordova","n":1,"at":[60.6675,-145.0683],"lists":"One of the Chugach Big Five. In the 50 Classic Ski Descents of North America.","reports":[["Freeskier, The Big Five","https://www.freeskier.com/stories/big-five-sphinx"],["The Fifty","https://skithefifty.com/sphinx"]],"later":1,"who":["Benjamin Americus"]},
 {"id":"the-tusk","name":"The Tusk","region":"Thompson Pass and Valdez","n":1,"at":[61.0168,-145.5445],"lists":"One of the Chugach Big Five.","reports":[["Freeskier, The Big Five","https://www.freeskier.com/stories/big-five-tusk"],["SnowBrains, Valley of the Tusk, 2023","https://snowbrains.com/valdez-ak-report-scintillatingly-steep-ramps-in-the-valley-of-the-tusk/"]],"later":1,"who":["Benjamin Americus"]},
 {"id":"university-peak","name":"University Peak, South Face","region":"Wrangell-St. Elias","n":1,"at":[61.3272,-141.7853],"lists":"In the 50 Classic Ski Descents of North America.","reports":[["The Fifty","https://skithefifty.com/university-peak"]],"later":1,"who":["Benjamin Americus"]},
-{"id":"u-nir4uorc","name":"Icecream Cone, South Face","region":"Elsewhere in Alaska","n":1,"at":[61.6348,-148.4686],"approx":1,"later":1,"who":["Benjamin Americus"]},
-{"id":"mount-amulet","name":"Mount Amulet","region":"Elsewhere in Alaska","n":1,"at":[61.7083,-148.0325],"later":1,"who":["Benjamin Americus"]},
-{"id":"alabaster-peak","name":"Alabaster Peak","region":"Elsewhere in Alaska","n":1,"at":[61.665,-148.135],"later":1,"who":["Benjamin Americus"]}
+{"id":"u-nir4uorc","name":"Icecream Cone, South Face","region":"Northern Chugach","n":1,"at":[61.6348,-148.4686],"approx":1,"later":1,"who":["Benjamin Americus"]},
+{"id":"mount-amulet","name":"Mount Amulet","region":"Northern Chugach","n":1,"at":[61.7083,-148.0325],"later":1,"who":["Benjamin Americus"]},
+{"id":"alabaster-peak","name":"Alabaster Peak","region":"Northern Chugach","n":1,"at":[61.665,-148.135],"later":1,"who":["Benjamin Americus"]}
 ]
