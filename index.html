@@ -55,7 +55,7 @@ main{display:block}
  #panel{overflow-y:auto;min-height:0}
 }
 </style>
-<header><h1>Alaska’s favorite ski line</h1><p id="sub">The North Face of Pioneer Peak is the best line in Alaska, change my mind!</p></header>
+<header><h1>Alaska’s favorite ski line</h1><p id="sub" aria-live="polite">is...</p></header>
 <main>
 <div id="mapbox" tabindex="0" role="application" aria-label="Map of ski lines. Arrow keys pan, plus and minus zoom. Every line is also in the list.">
  <canvas id="cv"></canvas><div id="pins"></div>
@@ -357,6 +357,8 @@ function results(){
  const by={};for(const[k,b]of bs)for(const id of lines(b)){vt[id]=(vt[id]||0)+1;(by[id]??=[]).push([nameOf(b),k])}
  const voters=id=>by[id].sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])).map(([n,k])=>`<button type="button" data-who="${esc(k)}">${esc(n||'No name')}</button>`).join('');
  const rows=Object.keys(vt).sort((a,b)=>vt[b]-vt[a]||BY[a].name.localeCompare(BY[b].name)),mx=vt[rows[0]]||1,rk=id=>rows.findIndex(r=>vt[r]===vt[id])+1,lead=rows.filter(r=>vt[r]===mx).length;
+ // the header finishes the title with the current leader, and follows the votes
+ const top=rows.slice(0,lead).map(id=>BY[id].name),sub=!loaded?'is...':!rows.length?'is... up to you. Pick your top 10.':lead===1?`is... ${top[0]}`:lead<=3?`is... a ${lead}-way tie: ${names(top)}`:`is... a ${lead}-way tie. Vote to break it.`;if($('sub').textContent!==sub)$('sub').textContent=sub;
  $('rh').textContent=!rows.length?'No votes yet':lead>1?`${lead} lines are tied for the lead`:BY[rows[0]].name+' leads';
  $('rs').textContent=rows.length?plural(bs.length,'ballot')+' so far.':!loaded?'Loading votes…':failed?'The votes didn\'t load. Reload the page to try again.':'Results appear here as soon as someone submits a top 10.';
  const cut=rows.slice(10).filter(id=>rk(id)<=10).length;$('rt').hidden=!cut;$('rt').textContent=cut?`${plural(cut,'more line')} ${cut>1?'are':'is'} tied for number ${rk(rows[9])}. Ties are listed alphabetically.`:'';
@@ -400,7 +402,7 @@ function all(){comments();build();const j=$('jump'),v=j.value;j.innerHTML='<opti
 // ---- keep place across page updates
 const FI=['q','pq','f-name','f-url','f-loc','f-why','f-by','vname'];
 const snap=()=>{try{window.claude?.hot?.snapshot?.(()=>({tab,sel,open,add:!$('addbox').hidden,f:Object.fromEntries(FI.map(i=>[i,$(i).value]))}))}catch{}};
-const restore=d=>{if(!d?.f)return;for(const i of FI)if(d.f[i]!=null)$(i).value=d.f[i];sel=d.sel||null;list();if(d.open||d.add)setOpen(true);if(d.add){$('addbox').hidden=false;$('finder').hidden=true}locNote();choose();show(d.tab==='sub'?'mine':d.tab||'lines');draw()};
+const restore=d=>{if(!d?.f)return;for(const i of FI)if(d.f[i]!=null)$(i).value=d.f[i];sel=d.sel||null;list();if(d.open||d.add)setOpen(true);if(d.add){$('addbox').hidden=false;$('finder').hidden=true}locNote();choose();show(d.tab==='sub'?'mine':d.tab||'about');draw()};
 
 // ---- ballots, new lines and reports are saved in Ben's Google Sheet by a small Google script (Code.gs), which sends back every row
 const API='https://script.google.com/macros/s/AKfycbweeBuYyv5Zv1CUBYbNebZ6XDJNcO5YrSWCBfERb8nX2FGb2jsC3CKcXVt2FY7yaFQg/exec';
@@ -432,7 +434,7 @@ async function connect(){
  try{await call()}catch{failed=true;loaded=true}
  sync();setInterval(()=>{if(!document.hidden&&!busy&&!rep?.busy)call().then(sync,()=>{})},60000);
 }
-colors();ro.observe(box);show('lines');
+colors();ro.observe(box);show('about');
 (async()=>{
  try{BASE=await(await fetch('lines.json')).json();all()}catch{$('list').innerHTML='<p>The list of lines didn\'t load. Reload the page to try again.</p>'}
  const h=window.claude?.hot;if(h?.ready)h.ready(restore);else restore(h?.data);
