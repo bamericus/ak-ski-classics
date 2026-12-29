@@ -284,7 +284,7 @@ function card(l){const at=l.at;return`<div class="more">${l.id===added?'<p role=
  ${repForm(l)}<div class="acts">${at?`<a href="https://caltopo.com/map.html#ll=${+at[0]},${+at[1]}&z=13&b=mbt" target="_blank" rel="noopener" style="padding:6px 0">Open in CalTopo</a>`:'<span class="mute" style="padding:6px 0">Not on the map yet</span>'}${rep?.id===l.id&&!rep.done?'':`<button data-info="${esc(l.id)}">Add a report</button>`}${subsList().filter(i=>(i.kind==='line'?i.id:i.line)===l.id&&i.by==='local'&&i.kind==='line').map(i=>`<button data-del="${esc(i.id)}">Remove this line</button>`).join('')}</div></div>`}
 const newLabel=(q,n)=>q&&!n?`Add "${q}" as a new line`:'Not listed? Add a new line';
 function list(){
- const q=$('q').value.trim().toLowerCase(),show=CAT.filter(l=>!q||(l.name+' '+l.region).toLowerCase().includes(q));let h='',r='';
+ const q=$('q').value.trim().toLowerCase(),show=CAT.filter(l=>!q||(l.name+' '+l.region+' '+(l.aka||[]).join(' ')).toLowerCase().includes(q));let h='',r='';
  for(const l of show){if(l.region!==r){r=l.region;h+=`<h3>${esc(r)}</h3>`}
   const k=picks.indexOf(l.id),bits=l.at?[]:['needs a pin'];
   h+=`<div class="row" id="r-${esc(l.id)}"><div><button class="nm" data-sel="${esc(l.id)}" aria-expanded="${l.id===sel}">${esc(l.name)}${bits.length?`<small>${bits.join(', ')}</small>`:''}</button><button class="add" data-add="${esc(l.id)}" aria-pressed="${k>=0}" aria-label="${k>=0?'Remove '+esc(l.name)+' from':'Add '+esc(l.name)+' to'} my top 10"><i>${k>=0?k+1:'+'}</i></button></div>${l.id===sel?card(l):''}</div>`}
@@ -375,7 +375,7 @@ $('f-loc').addEventListener('input',locNote);$('f-loc').addEventListener('change
 $('f').addEventListener('input',()=>snap());
 $('f').onsubmit=async e=>{e.preventDefault();const m=$('smsg'),name=tidy($('f-name').value),url=$('f-url').value.trim(),a=$('f-loc').value.trim(),ll=parseLL(a);
  if(!name)return m.textContent='Give the line a name.';
- const dup=CAT.find(l=>norm(l.name)===norm(name));if(dup)return m.textContent=dup.name+' is already listed. Close this and search for it, or add a report from the Lines tab.';
+ const dup=CAT.find(l=>[l.name,...(l.aka||[])].some(n=>norm(n)===norm(name)));if(dup)return m.textContent=dup.name+' is already listed. Close this and search for it, or add a report from the Lines tab.';
  if(url&&!okUrl(url))return m.textContent='The link needs to start with https://';if(a&&!ll)return m.textContent=BADLOC;
  const it={id:slugId(name),kind:'line',at:Date.now(),name,region:ll?regionOf(...ll):'Region unclear'},w=$('f-why').value.replace(/\s+/g,' ').trim();if(w)it.why=w;if(url)it.url=url;if(ll)[it.lat,it.lon]=ll;
  const by=$('f-by').value.replace(/\s+/g,' ').trim(),lines=onLines;$('send').disabled=busy=true;m.textContent='Adding…';
@@ -409,7 +409,7 @@ const API='https://script.google.com/macros/s/AKfycbweeBuYyv5Zv1CUBYbNebZ6XDJNcO
 async function call(o){const c=new AbortController,t=setTimeout(()=>c.abort(),30000);try{const d=await(await fetch(API,{...o,signal:c.signal,redirect:'follow'})).json();if(!d.ok)throw Error('refused');server=read(d.rows);loaded=true;failed=false}finally{clearTimeout(t)}}
 async function send(b){await call({method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,code:myCode})});sync()}
 // turns the Sheet's rows into ballots and added lines; a later ballot with the same key replaces the earlier one
-function read(rows){const comments=[],ids={},noms={},ballots={},one=(s,n)=>String(s).replace(/\s+/g,' ').trim().slice(0,n),put=(k,i)=>(noms[k]??={items:[]}).items.push(i),seen=new Set;for(const l of BASE)ids[norm(l.name)]=l.id;
+function read(rows){const comments=[],ids={},noms={},ballots={},one=(s,n)=>String(s).replace(/\s+/g,' ').trim().slice(0,n),put=(k,i)=>(noms[k]??={items:[]}).items.push(i),seen=new Set;for(const l of BASE)for(const n of[l.name,...(l.aka||[])])ids[norm(n)]=l.id;
  for(const r of rows)for(const b of String(r.more||'').replace(/\r/g,'').split(/\n\s*\n/)){const c=b.match(/^\s*Comment(?: \((\d{4}-\d\d-\d\d)\))?:\s*([\s\S]+)/);if(c){comments.unshift({name:one(r.name||'',40),day:c[1],text:c[2].trim().slice(0,1000)});continue}
   const f={};for(const l of b.split('\n')){const m=l.match(/^\s*(New line|Location|Report|Why|Trip report for|Link)\s*:\s*(.*)/i);if(m)f[m[1].toLowerCase()]=m[2].trim()}
   if(f['new line']){const name=one(f['new line'],80),k=norm(name);if(!k||ids[k])continue;const i={id:slugId(name),kind:'line',name},p=parseLL(f.location||'');if(p)[i.lat,i.lon]=p;if(okUrl(f.report||''))i.url=f.report;if(f.why)i.why=one(f.why,400);ids[k]=i.id;put(r.key,i)}
