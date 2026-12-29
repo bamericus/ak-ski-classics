@@ -50,11 +50,10 @@ main{display:block}
 .pin span{position:absolute;left:27px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:14px;line-height:1.1;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land),0 0 5px var(--land)}
 .ctl{position:absolute;right:12px;top:12px;display:grid;gap:6px}
 .ctl>button{width:44px;height:44px;border:0;border-radius:6px;background:var(--bg);color:var(--ink);font-size:22px;font-weight:600;box-shadow:0 1px 4px #0005}
-#lay{position:absolute;right:52px;top:100px;width:220px;background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 14px;box-shadow:0 1px 6px #0006;font-size:15px;cursor:default}#lay[hidden]{display:none}.ctl{z-index:3}@media(max-width:879px){#lay{top:0}}
+#lay{position:absolute;right:52px;top:100px;width:min(268px,calc(100vw - 72px));background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 14px;box-shadow:0 1px 6px #0006;font-size:15px;cursor:default}#lay[hidden]{display:none}.ctl{z-index:3}@media(max-width:879px){#lay{top:0}}
 #lay label{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:600;cursor:pointer}#lay input{width:18px;height:18px;margin:0;accent-color:var(--pin);flex:none}#lay hr{border:0;border-top:1px solid var(--rule);margin:4px 0}
-#leg{position:absolute;left:12px;bottom:22px;background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 10px 7px;box-shadow:0 1px 4px #0005;font-size:13px;line-height:1.35;max-width:calc(100% - 24px);pointer-events:none}#leg[hidden]{display:none}
-#key2{display:flex;margin-top:4px}#key2[hidden]{display:none}#key2 i{display:block;font-style:normal;min-width:48px;text-align:center;border-top:8px solid var(--c);padding-top:2px}
-.pickmode #leg{display:none}
+#leg{font-size:13px;line-height:1.35;padding:0 0 6px}#leg[hidden]{display:none}
+#key2{display:flex;margin-top:4px}#key2[hidden]{display:none}#key2 i{display:block;font-style:normal;flex:1;font-size:12px;white-space:nowrap;text-align:center;border-top:10px solid var(--c);padding-top:2px}
 #cred{position:absolute;right:0;bottom:0;background:#0009;color:#fff;font-size:11px;line-height:1.3;padding:2px 6px;pointer-events:none}#cred[hidden]{display:none}
 .sat .pin span{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 4px #000,0 0 6px #000}
 #jump{position:absolute;left:12px;top:12px;height:44px;max-width:calc(100% - 80px);border:0;border-radius:6px;padding:0 10px;background:var(--bg);box-shadow:0 1px 4px #0005;font-weight:600}
@@ -76,8 +75,7 @@ main{display:block}
  <canvas id="cv"></canvas><div id="pins"></div>
  <select id="jump" aria-label="Zoom to a region"></select>
  <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="lbtn" type="button" aria-label="Map layers" aria-expanded="false" aria-controls="lay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M12 3 2 8.5 12 14l10-5.5zM2 13l10 5.5L22 13"/></svg></button>
-  <div id="lay" role="group" aria-label="Map layers" hidden><label><input type="radio" name="base" value="topo">Topo</label><label><input type="radio" name="base" value="sat">Satellite</label><hr><label><input type="checkbox" id="slope">Slope angle shading</label></div></div>
- <div id="leg" hidden><b>Slope angle<span id="sload"></span></b><div id="key2" hidden></div></div><div id="cred" hidden>Imagery &copy; 2020 Maxar, Alaska Geospatial Office, USGS</div>
+  <div id="lay" role="group" aria-label="Map layers" hidden><label><input type="radio" name="base" value="topo">Topo</label><label><input type="radio" name="base" value="sat">Satellite</label><hr><label><input type="checkbox" id="slope">Slope angle shading</label><div id="leg" hidden><span id="sload" class="mute"></span><div id="key2" hidden></div></div></div></div><div id="cred" hidden>Imagery &copy; 2020 Maxar, Alaska Geospatial Office, USGS</div>
  <div id="key" role="status" hidden></div>
  <button class="btn" id="ctx" type="button" hidden>Add a line here</button>
  <div id="banner" hidden><span>Click the map where the line is</span><button class="btn" id="cancelpick">Cancel</button></div>
@@ -243,7 +241,7 @@ function raster(L,a,op){const s=view.s;if(s<L.from)return false;const r=cv.width
 function wanted(){const now=want;want=[];clearTimeout(wt);wt=setTimeout(()=>{const ids=new Set(now.map(w=>w[0]));for(const[id,t]of tc)if(t.st===0&&!ids.has(id)){t.i.onload=t.i.onerror=null;t.i.src='';tc.delete(id)}
   for(const[id,u]of now.filter(w=>w[1]).sort((a,b)=>a[2]-b[2])){if(tc.has(id))continue;const t={i:new Image,st:0,t:performance.now()};tc.set(id,t);t.i.onload=()=>{t.st=1;draw()};t.i.onerror=()=>{t.st=2;if(id[0]==='a'||id[0]==='t')setTimeout(()=>{if(tc.get(id)===t){tc.delete(id);draw()}},15000);draw()};t.i.src=u}
   if(tc.size>500)for(const[id]of[...tc].filter(e=>e[1].st).sort((a,b)=>a[1].t-b[1].t).slice(0,tc.size-400))tc.delete(id);busyNote()},130)}
-function busyNote(){const k=$('key2'),far=view.s<LAY.slope.from,t=!slope?'':far?': zoom in to see it':[...tc].some(([k,t])=>k[0]==='a'&&t.st===0)?', loading…':'';k.hidden=far;$('leg').hidden=!slope;if($('sload').textContent!==t)$('sload').textContent=t}
+function busyNote(){const k=$('key2'),far=view.s<LAY.slope.from,t=!slope?'':far?'Zoom in to see it':[...tc].some(([k,t])=>k[0]==='a'&&t.st===0)?'Loading…':'';k.hidden=far;$('leg').hidden=!slope;if($('sload').textContent!==t)$('sload').textContent=t}
 const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})};
 const X0=-155000,X1=140000,Y0=-92700,Y1=132980;
 function clamp(){view.s=Math.min(9,Math.max(Math.max(W/(X1-X0),H/(Y1-Y0)),view.s));const hw=W/2/view.s,hh=H/2/view.s;view.x=Math.min(X1-hw,Math.max(X0+hw,view.x));view.y=Math.min(Y1-hh,Math.max(Y0+hh,view.y))}
@@ -292,7 +290,7 @@ function fit(pts,now,cap=.3){const q=pts.map(p=>toXY(...p)),X=q.map(p=>p[0]),Y=q
 const HOME=[[62.0,-151.3],[60.0,-145.2]],ALL=[[70.6,-178],[53.5,-131.5]];
 function zoom(f,px=W/2,py=H/2){cancelAnimationFrame(anim);const wx=view.x+(px-W/2)/view.s,wy=view.y+(py-H/2)/view.s;view.s*=f;clamp();view.x=wx-(px-W/2)/view.s;view.y=wy-(py-H/2)/view.s;draw()}
 for(const i of document.getElementsByName('base')){i.checked=i.value===base;i.onchange=()=>{base=i.value;store.set('akl-base',base);draw()}}$('slope').checked=slope;$('slope').onchange=e=>{slope=e.target.checked;store.set('akl-slope',slope);busyNote();draw()};
-$('key2').innerHTML=STEEP.map((c,i)=>`<i style="--c:${c[2]}">${i<STEEP.length-1?c[0]+'–'+c[1]+'°':c[0]+'°+'}</i>`).join('');
+$('key2').innerHTML=STEEP.map((c,i)=>`<i style="--c:${c[2]}">${i<STEEP.length-1?c[0]+'–'+c[1]:c[0]+'+'}</i>`).join('');
 const layers=b=>{$('lay').hidden=!b;$('lbtn').setAttribute('aria-expanded',b)};$('lbtn').onclick=()=>layers($('lay').hidden);$('lay').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){layers(false);$('lbtn').focus()}});addEventListener('pointerdown',e=>{if(!$('lay').hidden&&!e.target.closest('.ctl'))layers(false)});
 $('zin').onclick=()=>zoom(1.7);$('zout').onclick=()=>zoom(1/1.7);
 $('jump').innerHTML='<option value="home">Southcentral</option><option value="all">All of Alaska</option>';
