@@ -100,7 +100,7 @@ textarea.in{min-height:110px}
 <section id="panel" aria-label="Lines and votes">
  <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My top 10 <b id="cnt">0</b></button><button role="tab" data-t="res">Poll results</button><button role="tab" data-t="about">About</button></nav>
  <div class="tab" id="t-lines"><div class="find"><input class="in" id="q" type="search" placeholder="Search lines" aria-label="Search lines"></div><div id="list"><p class="mute">Loading lines…</p></div><button class="btn" id="newline" type="button" style="margin-top:20px">Not listed? Add a new line</button><div id="addhost" hidden></div>
-  <p class="sm mute" style="margin-top:28px">Shoreline: GSHHG. Topo and slope angle layers: USGS The National Map. Satellite: Maxar Products, Dynamic Mosaic &copy; 2020 Maxar Technologies Inc., Alaska Geospatial Office, USGS. Slope angles are calculated and can miss small steep features. Peak positions: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Topo lines and shading were produced using Copernicus WorldDEM-90 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></div>
+  <p class="sm mute" style="margin-top:28px">Shoreline: GSHHG. Topo layer: USGS The National Map. Slope angle: calculated from Alaska IFSAR 5 m elevation data, State of Alaska and USGS. Satellite: Maxar Products, Dynamic Mosaic &copy; 2020 Maxar Technologies Inc., Alaska Geospatial Office, USGS. Slope shading can miss small steep features. Peak positions: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Topo lines and shading were produced using Copernicus WorldDEM-90 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></div>
 <style>
 #top{list-style:none;padding:0;margin:14px 0}
 #top .n{font-size:22px;font-weight:800;line-height:1}
@@ -210,22 +210,24 @@ function build(){
 // ---- map
 const box=$('mapbox'),cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,raf=0,col={};
 const colors=()=>{const e=document.createElement('i');document.body.append(e);for(const k of['sea','land','ice','lake','road','shore','topo','ink','mute']){e.style.color=`var(--${k})`;col[k]=getComputedStyle(e).color}e.remove()};
-// ---- map layers from USGS The National Map: topo and satellite tiles, and slope angle worked out by its elevation service
+// ---- map layers: topo tiles from USGS The National Map; satellite tiles, and slope angle worked out from 5 m elevation data, from the State of Alaska geoportal
 let base=store.get('akl-base'),slope=!!store.get('akl-slope'),tiled=false;if(!['topo','sat','plain'].includes(base))base='topo';
 const NM='https://basemap.nationalmap.gov/arcgis/rest/services/',STEEP=[[25,30,'#ffe14d'],[30,35,'#ff9a1f'],[35,40,'#f2461d'],[40,45,'#c4123f'],[45,50,'#8a2fb0'],[50,90,'#2b3a9e']];
 const RULE=JSON.stringify({rasterFunction:'Colormap',rasterFunctionArguments:{Colormap:STEEP.map((c,i)=>[i+1,...[1,3,5].map(k=>parseInt(c[2].slice(k,k+2),16))]),Raster:{rasterFunction:'Remap',rasterFunctionArguments:{InputRanges:STEEP.flatMap(c=>[c[0],c[1]]),OutputValues:STEEP.map((c,i)=>i+1),AllowUnmatched:false,Raster:{rasterFunction:'Slope',rasterFunctionArguments:{ZFactor:1,SlopeType:1}}},outputPixelType:'U8'}},outputPixelType:'U8'});
 const MW=20037508.342789244,tileUrl=n=>(z,x,y)=>NM+n+'/MapServer/tile/'+z+'/'+y+'/'+x;
 const LAY={topo:{k:'t',min:8,max:16,px:256,from:.05,url:tileUrl('USGSTopo')},sat:{k:'s',min:4,max:17,px:256,from:0,url:(z,x,y)=>'https://geoportal.alaska.gov/arcgis/rest/services/ahri_2020_rgb_cache/MapServer/tile/'+z+'/'+y+'/'+x},
- slope:{k:'a',min:10,max:13,px:512,from:.07,url:(z,x,y)=>{const w=2*MW/2**z;return'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?'+new URLSearchParams({f:'image',bbox:[-MW+x*w,MW-(y+1)*w,-MW+(x+1)*w,MW-y*w].join(),bboxSR:'3857',imageSR:'3857',size:'512,512',format:'png32',transparent:'true',interpolation:'RSP_BilinearInterpolation',renderingRule:RULE})}}};
+ slope:{k:'a',min:10,max:13,px:512,from:.07,url:(z,x,y)=>{const w=2*MW/2**z;return'https://geoportal.alaska.gov/arcgis/rest/services/Alaska_IFSAR_DTM/ImageServer/exportImage?'+new URLSearchParams({f:'image',bbox:[-MW+x*w,MW-(y+1)*w,-MW+(x+1)*w,MW-y*w].join(),bboxSR:'3857',imageSR:'3857',size:'512,512',format:'png32',transparent:'true',interpolation:'RSP_BilinearInterpolation',renderingRule:RULE})}}};
 const tc=new Map;let want=[],wt=0;
 // tile x, y at zoom z cover this box of map units
 const tbox=(z,x,y)=>{const n=2**z,w=360*K/n;return[x*w-22.5*K,(M0-180)*K+y*w,w]};
 function raster(L,a,op){const s=view.s;if(s<L.from)return false;const r=cv.width/W,z=Math.max(L.min,Math.min(L.max,Math.round(Math.log2(s*Math.min(r,1.5)*360*K/L.px)))),w=360*K/2**z,ox=-22.5*K,oy=(M0-180)*K,hw=W/2/s,hh=H/2/s;
  cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=a;if(op)cx.globalCompositeOperation=op;const X=v=>Math.round(r*(W/2+(v-view.x)*s)),Y=v=>Math.round(r*(H/2+(v-view.y)*s));
  for(let y=Math.floor((view.y-hh-oy)/w);y<=(view.y+hh-oy)/w;y++)for(let x=Math.floor((view.x-hw-ox)/w);x<=(view.x+hw-ox)/w;x++){if(x<0||y<0)continue;
-  const x0=X(ox+x*w),y0=Y(oy+y*w),x1=X(ox+(x+1)*w),y1=Y(oy+(y+1)*w);let zz=z,tx=x,ty=y,ask=true;
+  const x0=X(ox+x*w),y0=Y(oy+y*w),x1=X(ox+(x+1)*w),y1=Y(oy+(y+1)*w);let zz=z,tx=x,ty=y,ask=true,got=false;
   // until a tile arrives, or if there is none, a coarser one stands in
-  for(;zz>=Math.max(L.min,z-5);zz--,tx>>=1,ty>>=1){const id=L.k+zz+'/'+tx+'/'+ty,t=tc.get(id);if(t){t.t=performance.now();if(t.st===1){const f=2**(z-zz),q=t.i.naturalWidth/f;cx.drawImage(t.i,(x-tx*f)*q,(y-ty*f)*q,q,q,x0,y0,x1-x0,y1-y0);break}if(t.st===0){want.push([id]);ask=false}}else if(ask){want.push([id,L.url(zz,tx,ty),Math.hypot(x0+x1-cv.width,y0+y1-cv.height)]);ask=false}}}
+  for(;zz>=Math.max(L.min,z-5);zz--,tx>>=1,ty>>=1){const id=L.k+zz+'/'+tx+'/'+ty,t=tc.get(id);if(t){t.t=performance.now();if(t.st===1){const f=2**(z-zz),q=t.i.naturalWidth/f;cx.drawImage(t.i,(x-tx*f)*q,(y-ty*f)*q,q,q,x0,y0,x1-x0,y1-y0);got=true;break}if(t.st===0){want.push([id]);ask=false}}else if(ask){want.push([id,L.url(zz,tx,ty),Math.hypot(x0+x1-cv.width,y0+y1-cv.height)]);ask=false}}
+  // gray means no slope data yet, so it can't be mistaken for flat ground
+  if(!got&&L.k==='a'){cx.fillStyle='#7779';cx.fillRect(x0,y0,x1-x0,y1-y0)}}
  cx.restore();return z}
 // asks for tiles once the map has settled, nearest the middle first, and drops requests that are no longer in view
 function wanted(){const now=want;want=[];clearTimeout(wt);wt=setTimeout(()=>{const ids=new Set(now.map(w=>w[0]));for(const[id,t]of tc)if(t.st===0&&!ids.has(id)){t.i.onload=t.i.onerror=null;t.i.src='';tc.delete(id)}
