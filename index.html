@@ -32,7 +32,7 @@ main{display:block}
 #mapbox{position:sticky;top:0;z-index:5;height:44vh;min-height:280px;background:var(--sea);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #mapbox.drag{cursor:grabbing}#mapbox.pickmode{cursor:crosshair}
 #cv{position:absolute;inset:0;width:100%;height:100%}
-#pins{position:absolute;inset:0;pointer-events:none}
+#pins{position:absolute;z-index:0;inset:0;pointer-events:none}
 .pin{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:0;background:none;pointer-events:auto;display:grid;place-items:center}
 .pin i{display:block;width:16px;height:16px;border-radius:50%;background:var(--pin);border:2px solid #fff;box-shadow:0 1px 3px #0007}
 .pin.mine i{background:var(--pick);border-color:#10262e}
@@ -41,7 +41,12 @@ main{display:block}
 .pin.many i{width:auto;min-width:30px;height:30px;padding:0 7px;border-radius:15px;font:800 15px/28px Overpass,sans-serif;color:var(--pinink)}
 .pin span{position:absolute;left:27px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:14px;line-height:1.1;font-weight:600;color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land),0 0 5px var(--land)}
 .ctl{position:absolute;right:12px;top:12px;display:grid;gap:6px}
-.ctl button{width:44px;height:44px;border:0;border-radius:6px;background:var(--bg);color:var(--ink);font-size:22px;font-weight:600;box-shadow:0 1px 4px #0005}
+.ctl>button{width:44px;height:44px;border:0;border-radius:6px;background:var(--bg);color:var(--ink);font-size:22px;font-weight:600;box-shadow:0 1px 4px #0005}
+#lay{position:absolute;right:52px;top:100px;width:216px;background:var(--bg);color:var(--ink);border-radius:6px;padding:10px 14px 12px;box-shadow:0 1px 6px #0006;font-size:15px;display:grid;gap:2px;cursor:default}#lay[hidden]{display:none}.ctl{z-index:3}@media(max-width:879px){#lay{top:0}}
+#lay label{display:flex;gap:10px;align-items:center;min-height:36px;font-weight:600;cursor:pointer}#lay input{width:18px;height:18px;margin:0;accent-color:var(--pin);flex:none}#lay hr{width:100%;border:0;border-top:1px solid var(--rule);margin:4px 0}
+#leg{position:absolute;left:12px;bottom:12px;background:var(--bg);color:var(--ink);border-radius:6px;padding:7px 10px 8px;box-shadow:0 1px 4px #0005;font-size:13px;line-height:1.35;pointer-events:none;max-width:calc(100% - 24px)}#leg[hidden]{display:none}#leg div{display:flex;margin-top:4px}#leg i{display:block;font-style:normal;min-width:52px;text-align:center;border-top:10px solid var(--c);padding-top:2px}
+#cred{position:absolute;right:0;bottom:0;background:#0009;color:#fff;font-size:11px;line-height:1.3;padding:2px 6px;pointer-events:none}#cred[hidden]{display:none}#leg{bottom:22px}
+.sat .pin span{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 4px #000,0 0 6px #000}
 #jump{position:absolute;left:12px;top:12px;height:44px;max-width:calc(100% - 80px);border:0;border-radius:6px;padding:0 10px;background:var(--bg);box-shadow:0 1px 4px #0005;font-weight:600}
 #banner{position:absolute;left:12px;right:12px;bottom:12px;background:var(--pick);color:#10262e;border-radius:6px;padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600}
 #ctx{position:absolute;z-index:4;background:var(--bg);color:var(--ink);border:0;box-shadow:0 2px 10px #0007;white-space:nowrap}#ctx[hidden]{display:none}
@@ -60,7 +65,9 @@ main{display:block}
 <div id="mapbox" tabindex="0" role="application" aria-label="Map of ski lines. Arrow keys pan, plus and minus zoom. Every line is also in the list.">
  <canvas id="cv"></canvas><div id="pins"></div>
  <select id="jump" aria-label="Zoom to a region"></select>
- <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div>
+ <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="lbtn" type="button" aria-label="Map layers" aria-expanded="false" aria-controls="lay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M12 3 2 8.5 12 14l10-5.5zM2 13l10 5.5L22 13"/></svg></button>
+  <div id="lay" role="group" aria-label="Map layers" hidden><label><input type="radio" name="base" value="topo">Topo</label><label><input type="radio" name="base" value="sat">Satellite</label><label><input type="radio" name="base" value="plain">Shaded relief</label><hr><label><input type="checkbox" id="slope">Slope angle</label></div></div>
+ <div id="leg" hidden></div><div id="cred" hidden>Imagery &copy; 2020 Maxar, Alaska Geospatial Office, USGS</div>
  <div id="key" role="status" hidden></div>
  <button class="btn" id="ctx" type="button" hidden>Add a line here</button>
  <div id="banner" hidden><span>Click the map where the line is</span><button class="btn" id="cancelpick">Cancel</button></div>
@@ -93,7 +100,7 @@ textarea.in{min-height:110px}
 <section id="panel" aria-label="Lines and votes">
  <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My top 10 <b id="cnt">0</b></button><button role="tab" data-t="res">Poll results</button><button role="tab" data-t="about">About</button></nav>
  <div class="tab" id="t-lines"><div class="find"><input class="in" id="q" type="search" placeholder="Search lines" aria-label="Search lines"></div><div id="list"><p class="mute">Loading lines…</p></div><button class="btn" id="newline" type="button" style="margin-top:20px">Not listed? Add a new line</button><div id="addhost" hidden></div>
-  <p class="sm mute" style="margin-top:28px">Shoreline: GSHHG. Peak positions: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Topo lines and shading were produced using Copernicus WorldDEM-90 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></div>
+  <p class="sm mute" style="margin-top:28px">Shoreline: GSHHG. Topo and slope angle layers: USGS The National Map. Satellite: Maxar Products, Dynamic Mosaic &copy; 2020 Maxar Technologies Inc., Alaska Geospatial Office, USGS. Slope angles are calculated and can miss small steep features. Peak positions: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Topo lines and shading were produced using Copernicus WorldDEM-90 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></div>
 <style>
 #top{list-style:none;padding:0;margin:14px 0}
 #top .n{font-size:22px;font-weight:800;line-height:1}
@@ -136,7 +143,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
   <label id="vbox" style="margin-bottom:14px">Your name<span class="sm mute">Optional. Shown with your votes.</span><input class="in" id="vname" maxlength="40" autocomplete="name"></label><div class="bar"><button class="btn go" id="save" type="button">Submit my votes</button><button class="btn" id="change" type="button" hidden>Change my ballot</button><button class="btn" id="undo" type="button" hidden>Cancel</button></div><p class="msg" id="mmsg" role="status"></p><p class="sm mute" id="vnote" style="margin-top:10px"></p>
   </div>
  <div class="tab" id="t-res" hidden><div id="one" hidden><button class="btn" type="button" data-back="1">Back to results</button><h2 id="oneh" style="margin-top:18px"></h2><ul id="onel"></ul></div><div id="all"><h2 id="rh" tabindex="-1" style="outline:0">Results</h2><p class="mute" id="rs"></p><div id="rl" style="margin-top:12px"></div><p class="sm mute" id="rt" style="margin-top:10px"></p><h2 id="vh" style="margin-top:36px">Individual top 10</h2><div id="vl"></div></div></div>
- <div class="tab" id="t-about" hidden><h2>How to use this page</h2><ul style="margin:6px 0 0;padding-left:20px;display:grid;gap:8px"><li>Click a red dot or a name in the list to see who nominated a line and read trip reports. Numbered dots are several lines close together.</li><li><b>Please only vote for lines you’ve skied.</b></li><li>Is your favorite line missing? Right-click the map, or use the button at the bottom of the Lines tab.</li><li>Have a trip report? Open the line and choose "Add a report."</li></ul>
+ <div class="tab" id="t-about" hidden><h2>How to use this page</h2><ul style="margin:6px 0 0;padding-left:20px;display:grid;gap:8px"><li>Click a red dot or a name in the list to see who nominated a line and read trip reports. Numbered dots are several lines close together.</li><li>Use the layers button on the map to switch between topo and satellite, or to turn on slope angle shading.</li><li><b>Please only vote for lines you’ve skied.</b></li><li>Is your favorite line missing? Right-click the map, or use the button at the bottom of the Lines tab.</li><li>Have a trip report? Open the line and choose "Add a report."</li></ul>
   <h2 style="margin-top:36px">What is a Classic?</h2><p>In <i>Fifty Classic Climbs of North America</i>, Roper and Steck (1979) defined Classics as meeting the following criteria:</p><ol style="margin:6px 0 0;padding-left:24px"><li>appear striking from afar,</li><li>have a noteworthy history, and</li><li>offer climbing/skiing of excellent quality.</li></ol>
   <p style="margin-top:20px">This website was made by Ben Americus, inspired by a great <a href="https://www.facebook.com/groups/583971298332539/permalink/2255306161199036/" target="_blank" rel="noopener">2019 Facebook thread</a>.</p>
   <h2 style="margin-top:36px">Comments</h2><p>Is a pin in the wrong place? Leave a comment below.</p><form id="cf" novalidate><label>Your name<span class="sm mute">Optional</span><input class="in" id="c-name" maxlength="40" autocomplete="name"></label><label>Comment<textarea class="in" id="c-text" maxlength="1000"></textarea></label><div class="bar"><button class="btn go" id="c-go">Post comment</button></div><p class="msg" id="cmsg" role="status" style="margin:0"></p></form><div id="cl" style="margin-top:20px"></div></div>
@@ -203,19 +210,42 @@ function build(){
 // ---- map
 const box=$('mapbox'),cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,raf=0,col={};
 const colors=()=>{const e=document.createElement('i');document.body.append(e);for(const k of['sea','land','ice','lake','road','shore','topo','ink','mute']){e.style.color=`var(--${k})`;col[k]=getComputedStyle(e).color}e.remove()};
+// ---- map layers from USGS The National Map: topo and satellite tiles, and slope angle worked out by its elevation service
+let base=store.get('akl-base'),slope=!!store.get('akl-slope'),tiled=false;if(!['topo','sat','plain'].includes(base))base='topo';
+const NM='https://basemap.nationalmap.gov/arcgis/rest/services/',STEEP=[[25,30,'#ffe14d'],[30,35,'#ff9a1f'],[35,40,'#f2461d'],[40,45,'#c4123f'],[45,50,'#8a2fb0'],[50,90,'#2b3a9e']];
+const RULE=JSON.stringify({rasterFunction:'Colormap',rasterFunctionArguments:{Colormap:STEEP.map((c,i)=>[i+1,...[1,3,5].map(k=>parseInt(c[2].slice(k,k+2),16))]),Raster:{rasterFunction:'Remap',rasterFunctionArguments:{InputRanges:STEEP.flatMap(c=>[c[0],c[1]]),OutputValues:STEEP.map((c,i)=>i+1),AllowUnmatched:false,Raster:{rasterFunction:'Slope',rasterFunctionArguments:{ZFactor:1,SlopeType:1}}},outputPixelType:'U8'}},outputPixelType:'U8'});
+const MW=20037508.342789244,tileUrl=n=>(z,x,y)=>NM+n+'/MapServer/tile/'+z+'/'+y+'/'+x;
+const LAY={topo:{k:'t',min:8,max:16,px:256,from:.05,url:tileUrl('USGSTopo')},sat:{k:'s',min:4,max:17,px:256,from:0,url:(z,x,y)=>'https://geoportal.alaska.gov/arcgis/rest/services/ahri_2020_rgb_cache/MapServer/tile/'+z+'/'+y+'/'+x},
+ slope:{k:'a',min:10,max:13,px:512,from:.07,url:(z,x,y)=>{const w=2*MW/2**z;return'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?'+new URLSearchParams({f:'image',bbox:[-MW+x*w,MW-(y+1)*w,-MW+(x+1)*w,MW-y*w].join(),bboxSR:'3857',imageSR:'3857',size:'512,512',format:'png32',transparent:'true',interpolation:'RSP_BilinearInterpolation',renderingRule:RULE})}}};
+const tc=new Map;let want=[],wt=0;
+// tile x, y at zoom z cover this box of map units
+const tbox=(z,x,y)=>{const n=2**z,w=360*K/n;return[x*w-22.5*K,(M0-180)*K+y*w,w]};
+function raster(L,a,op){const s=view.s;if(s<L.from)return false;const r=cv.width/W,z=Math.max(L.min,Math.min(L.max,Math.round(Math.log2(s*Math.min(r,1.5)*360*K/L.px)))),w=360*K/2**z,ox=-22.5*K,oy=(M0-180)*K,hw=W/2/s,hh=H/2/s;
+ cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=a;if(op)cx.globalCompositeOperation=op;const X=v=>Math.round(r*(W/2+(v-view.x)*s)),Y=v=>Math.round(r*(H/2+(v-view.y)*s));
+ for(let y=Math.floor((view.y-hh-oy)/w);y<=(view.y+hh-oy)/w;y++)for(let x=Math.floor((view.x-hw-ox)/w);x<=(view.x+hw-ox)/w;x++){if(x<0||y<0)continue;
+  const x0=X(ox+x*w),y0=Y(oy+y*w),x1=X(ox+(x+1)*w),y1=Y(oy+(y+1)*w);let zz=z,tx=x,ty=y,ask=true;
+  // until a tile arrives, or if there is none, a coarser one stands in
+  for(;zz>=Math.max(L.min,z-5);zz--,tx>>=1,ty>>=1){const id=L.k+zz+'/'+tx+'/'+ty,t=tc.get(id);if(t){t.t=performance.now();if(t.st===1){const f=2**(z-zz),q=t.i.naturalWidth/f;cx.drawImage(t.i,(x-tx*f)*q,(y-ty*f)*q,q,q,x0,y0,x1-x0,y1-y0);break}if(t.st===0){want.push([id]);ask=false}}else if(ask){want.push([id,L.url(zz,tx,ty),Math.hypot(x0+x1-cv.width,y0+y1-cv.height)]);ask=false}}}
+ cx.restore();return z}
+// asks for tiles once the map has settled, nearest the middle first, and drops requests that are no longer in view
+function wanted(){const now=want;want=[];clearTimeout(wt);wt=setTimeout(()=>{const ids=new Set(now.map(w=>w[0]));for(const[id,t]of tc)if(t.st===0&&!ids.has(id)){t.i.onload=t.i.onerror=null;t.i.src='';tc.delete(id)}
+  for(const[id,u]of now.filter(w=>w[1]).sort((a,b)=>a[2]-b[2])){if(tc.has(id))continue;const t={i:new Image,st:0,t:performance.now()};tc.set(id,t);t.i.onload=()=>{t.st=1;draw()};t.i.onerror=()=>{t.st=2;if(id[0]==='a'||id[0]==='t')setTimeout(()=>{if(tc.get(id)===t){tc.delete(id);draw()}},15000);draw()};t.i.src=u}
+  if(tc.size>500)for(const[id]of[...tc].filter(e=>e[1].st).sort((a,b)=>a[1].t-b[1].t).slice(0,tc.size-400))tc.delete(id);busyNote()},130)}
+function busyNote(){const L=$('leg');L.hidden=!slope;if(!slope)return;const far=view.s<LAY.slope.from,load=[...tc].some(([k,t])=>k[0]==='a'&&t.st===0);const h=far?'Zoom in to see slope angle':`<b>Slope angle${load?', loading…':''}</b><div>${STEEP.map((c,i)=>`<i style="--c:${c[2]}">${i<STEEP.length-1?c[0]+'–'+c[1]+'°':c[0]+'°+'}</i>`).join('')}</div>`;if(L._h!==h)L.innerHTML=L._h=h}
 const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})};
 const X0=-155000,X1=140000,Y0=-92700,Y1=132980;
-function clamp(){view.s=Math.min(1.8,Math.max(Math.max(W/(X1-X0),H/(Y1-Y0)),view.s));const hw=W/2/view.s,hh=H/2/view.s;view.x=Math.min(X1-hw,Math.max(X0+hw,view.x));view.y=Math.min(Y1-hh,Math.max(Y0+hh,view.y))}
+function clamp(){view.s=Math.min(base==='plain'&&!slope?1.8:9,Math.max(Math.max(W/(X1-X0),H/(Y1-Y0)),view.s));const hw=W/2/view.s,hh=H/2/view.s;view.x=Math.min(X1-hw,Math.max(X0+hw,view.x));view.y=Math.min(Y1-hh,Math.max(Y0+hh,view.y))}
 function paint(){
  if(!W)return;clamp();const r=Math.min(2,devicePixelRatio||1),s=view.s,far=s<.035,T=topo();
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle=col.sea;cx.fillRect(0,0,cv.width,cv.height);
  if(G){cx.setTransform(r*s,0,0,r*s,r*(W/2-view.x*s),r*(H/2-view.y*s));cx.lineJoin='round';
   const L=s<.008?P.landz:far?P.land0:P.land;cx.fillStyle=col.land;cx.fill(L,'evenodd');cx.fillStyle=col.ice;cx.globalAlpha=s>.15?.38:s>.06?.6:1;cx.fill(far?P.ice0:P.ice,'evenodd');cx.globalAlpha=1;
   relief();
-  cx.strokeStyle=col.topo;for(const t of T){cx.globalAlpha=.85;cx.lineWidth=1.1/s;if(s>=.045)cx.stroke(t.a);cx.globalAlpha=.6;cx.lineWidth=.8/s;if(s>=.085)cx.stroke(t.b);cx.globalAlpha=.45;cx.lineWidth=.6/s;if(s>=.2&&t.c)cx.stroke(t.c)}cx.globalAlpha=1;
+  const over=base!=='plain'&&raster(LAY[base],1);if(slope)raster(LAY.slope,base==='sat'?.5:.55,base==='sat'?'source-over':'multiply');if(over)tiled=true;else tiled=false;$('cred').hidden=!(over&&base==='sat');box.classList.toggle('sat',over&&base==='sat');if(!over||base==='topo'&&over<14){
+  cx.setTransform(r*s,0,0,r*s,r*(W/2-view.x*s),r*(H/2-view.y*s));cx.strokeStyle=col.topo;for(const t of T){cx.globalAlpha=.85;cx.lineWidth=1.1/s;if(s>=.045)cx.stroke(t.a);cx.globalAlpha=.6;cx.lineWidth=.8/s;if(s>=.085)cx.stroke(t.b);cx.globalAlpha=.45;cx.lineWidth=.6/s;if(s>=.2&&t.c)cx.stroke(t.c)}cx.globalAlpha=1;if(!over){
   cx.strokeStyle=col.lake;cx.lineWidth=.8/s;cx.globalAlpha=.7;if(s>.007)cx.stroke(P.river);cx.globalAlpha=1;cx.fillStyle=col.lake;cx.fill(P.lake,'evenodd');
-  cx.strokeStyle=col.shore;cx.lineWidth=.7/s;cx.stroke(L);cx.strokeStyle=col.road;cx.lineWidth=(far?1.4:2)/s;cx.globalAlpha=Math.max(0,Math.min(1,(.085-s)/.03));if(cx.globalAlpha)cx.stroke(P.road);cx.globalAlpha=1}
- cx.setTransform(r,0,0,r,0,0);pins(T);
+  cx.strokeStyle=col.shore;cx.lineWidth=.7/s;cx.stroke(L);cx.strokeStyle=col.road;cx.lineWidth=(far?1.4:2)/s;cx.globalAlpha=Math.max(0,Math.min(1,(.085-s)/.03));if(cx.globalAlpha)cx.stroke(P.road);cx.globalAlpha=1}}}
+ cx.setTransform(r,0,0,r,0,0);pins(T);wanted();
 }
 const scr=(la,lo)=>{const[x,y]=toXY(la,lo);return[(x-view.x)*view.s+W/2,(y-view.y)*view.s+H/2]};
 const pinEls=new Map;
@@ -237,8 +267,8 @@ function pins(T){
  }
  for(const[k,e]of pinEls)if(!used.has(k)){e.remove();pinEls.delete(k)}
  cx.textBaseline='middle';cx.lineJoin='round';
- for(const[n,la,lo,z]of TOWNS){if(view.s<[0,0,.02,.034][z])continue;const[x,y]=scr(la,lo);if(x<0||y<0||x>W||y>H)continue;cx.font='400 13px Overpass,sans-serif';const w=cx.measureText(n).width,b=[x-4,y-8,x+w+10,y+8];if(hit(b))continue;busy.push(b);cx.fillStyle=col.ink;cx.fillRect(x-2.5,y-2.5,5,5);cx.strokeStyle=col.land;cx.lineWidth=3;cx.strokeText(n,x+7,y+1);cx.fillText(n,x+7,y+1)}
- if(view.s>=.1){cx.font='600 12px Overpass,sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle=col.land;cx.fillStyle=col.topo;const put=[];
+ for(const[n,la,lo,z]of TOWNS){if(tiled&&base==='topo'&&view.s>.09||view.s<[0,0,.02,.034][z])continue;const[x,y]=scr(la,lo);if(x<0||y<0||x>W||y>H)continue;cx.font='400 13px Overpass,sans-serif';const w=cx.measureText(n).width,b=[x-4,y-8,x+w+10,y+8];if(hit(b))continue;busy.push(b);cx.fillStyle=col.ink;cx.fillRect(x-2.5,y-2.5,5,5);cx.strokeStyle=col.land;cx.lineWidth=3;cx.strokeText(n,x+7,y+1);cx.fillText(n,x+7,y+1)}
+ if(view.s>=.1&&!tiled){cx.font='600 12px Overpass,sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle=col.land;cx.fillStyle=col.topo;const put=[];
   for(const t of T)for(const[lx,ly,a,e]of t.l){if(e%1000&&view.s<.2)continue;const x=(lx-view.x)*view.s+W/2,y=(ly-view.y)*view.s+H/2;if(x<20||y<14||x>W-20||y>H-14||hit([x-17,y-8,x+17,y+8])||put.some(p=>Math.hypot(p[0]-x,p[1]-y)<(p[2]===e?150:62)))continue;put.push([x,y,e]);cx.save();cx.translate(x,y);cx.rotate(a);const n=e.toLocaleString('en-US');cx.strokeText(n,0,1);cx.fillText(n,0,1);cx.restore()}
   cx.textAlign='start'}
 }
@@ -249,6 +279,8 @@ function fit(pts,now,cap=.3){const q=pts.map(p=>toXY(...p)),X=q.map(p=>p[0]),Y=q
  const s=Math.min(cap,(W-130)/Math.max(x1-x0,60),(H-110)/Math.max(y1-y0,60));const a=[(x0+x1)/2,(y0+y1)/2,s];if(now){[view.x,view.y,view.s]=a;draw()}else go(...a)}
 const HOME=[[62.0,-151.3],[60.0,-145.2]],ALL=[[70.6,-178],[53.5,-131.5]];
 function zoom(f,px=W/2,py=H/2){cancelAnimationFrame(anim);const wx=view.x+(px-W/2)/view.s,wy=view.y+(py-H/2)/view.s;view.s*=f;clamp();view.x=wx-(px-W/2)/view.s;view.y=wy-(py-H/2)/view.s;draw()}
+for(const i of document.getElementsByName('base')){i.checked=i.value===base;i.onchange=()=>{base=i.value;store.set('akl-base',base);draw()}}$('slope').checked=slope;$('slope').onchange=e=>{slope=e.target.checked;store.set('akl-slope',slope);busyNote();draw()};
+const layers=b=>{$('lay').hidden=!b;$('lbtn').setAttribute('aria-expanded',b)};$('lbtn').onclick=()=>layers($('lay').hidden);$('lay').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){layers(false);$('lbtn').focus()}});addEventListener('pointerdown',e=>{if(!$('lay').hidden&&!e.target.closest('.ctl'))layers(false)});
 $('zin').onclick=()=>zoom(1.7);$('zout').onclick=()=>zoom(1/1.7);
 $('jump').innerHTML='<option value="home">Southcentral</option><option value="all">All of Alaska</option>';
 $('jump').onchange=e=>{const v=e.target.value;if(v==='home')fit(HOME);else if(v==='all')fit(ALL);else fit(CAT.filter(l=>l.region===v&&l.at).map(l=>l.at))};
