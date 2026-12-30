@@ -113,6 +113,7 @@ textarea.in{min-height:110px}
 #top{list-style:none;padding:0;margin:14px 0}
 #top .n{font-size:22px;font-weight:800;line-height:1}
 [hidden]{display:none!important}
+#save:disabled{background:var(--fill);border-color:var(--rule);color:var(--ink);opacity:1}
 #top li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;border-top:1px solid var(--rule);min-height:46px}#top .mt{color:var(--mute)}#top .mt .n{font-weight:400}
 #addhost{background:var(--fill);margin:20px -18px 0;padding:14px 18px 18px}
 #chooser{grid-column:1/-1;background:var(--fill);margin:0 -18px;padding:14px 18px 18px;color:var(--ink)}#chooser[hidden],#finder[hidden],#addbox[hidden]{display:none}
@@ -139,7 +140,7 @@ label{display:grid;gap:4px;font-weight:600}label .sm{font-weight:400}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
- <div class="tab" id="t-mine" hidden><h2>My top 10</h2><p class="mute" id="how">Tap + to search the list or add a line that's missing.</p><ul id="top"></ul>
+ <div class="tab" id="t-mine" hidden><h2>My top 10</h2><p class="mute" id="how">Pick 3 to 10 lines. Tap + to search the list or add a line that's missing.</p><ul id="top"></ul>
   <div id="chooser" hidden><div id="finder"><input class="in" id="pq" type="search" placeholder="Search all lines" aria-label="Search all lines to add"><button class="btn" id="newbtn" type="button">Not listed? Add a new line</button><div id="plist"></div></div>
   <div id="addbox" hidden><div class="bar" style="justify-content:space-between"><h2 id="addh" style="margin:0">Add a new line</h2><button class="btn" id="closeadd" type="button">Close</button></div><form id="f" novalidate>
    <label>Line name<input class="in" id="f-name" maxlength="80"></label>
@@ -362,12 +363,13 @@ function toggle(id){const i=picks.indexOf(id);if(i>=0)picks.splice(i,1);else if(
 // the search and add box opens inside the next empty row
 let open=false,topHtml='';
 function setOpen(b,focus){open=b;if(!b){home(false);$('addbox').hidden=true;$('finder').hidden=false;$('pq').value='';if(picking)setPick(false)}mine();$('chooser').hidden=!b;if(b&&focus){$('done').textContent=$('mmsg').textContent='';$('pq').focus({preventScroll:true});const li=$('chooser').parentNode,nav=document.querySelector('nav');for(let i=0;i<2;i++){const a=li.getBoundingClientRect(),d=a.top-nav.getBoundingClientRect().bottom;if(d<0||a.bottom>innerHeight)innerWidth>=880?$('panel').scrollTop+=d:scrollBy(0,d)}}snap()}
+const MIN=3; // fewest lines a ballot needs
 function mine(){
  $('cnt').textContent=picks.length;
- const sent=!!savedPicks?.length,locked=sent&&!editing&&!dirty();const first=picks.length,h=Array.from({length:Math.max(10,picks.length)},(_,i)=>{const p=picks[i],shut=open&&i===first;if(!p)return`<li class="mt"><span class="n">${i+1}</span>${locked?'':`<button class="add" data-open="1" aria-expanded="${shut}" aria-label="${shut?'Close search':'Add a line in spot '+(i+1)}"><i>${shut?'&#10005;':'+'}</i></button>`}</li>`;const n=esc(BY[p]?BY[p].name:'Removed line');return`<li><span class="n">${i+1}</span><b>${n}</b>${locked?'':`<span class="mv"><button data-add="${esc(p)}" aria-label="Remove ${n}">&#10005;</button></span>`}</li>`}).join('');
+ const sent=!!savedPicks?.length,locked=sent&&!editing&&!dirty();const first=picks.length,h=Array.from({length:locked?picks.length:Math.max(MIN,Math.min(10,picks.length+1),picks.length)},(_,i)=>{const p=picks[i],shut=open&&i===first;if(!p)return`<li class="mt"><span class="n">${i+1}</span>${locked?'':`<button class="add" data-open="1" aria-expanded="${shut}" aria-label="${shut?'Close search':'Add a line in spot '+(i+1)}"><i>${shut?'&#10005;':'+'}</i></button>`}</li>`;const n=esc(BY[p]?BY[p].name:'Removed line');return`<li><span class="n">${i+1}</span><b>${n}</b>${locked?'':`<span class="mv"><button data-add="${esc(p)}" aria-label="Remove ${n}">&#10005;</button></span>`}</li>`}).join('');
  if(h!==topHtml){const c=$('chooser'),f=c.contains(document.activeElement)?document.activeElement:null;$('top').after(c);$('top').innerHTML=topHtml=h;c.hidden=!open;if(open)$('top').querySelector('.mt')?.append(c);if(f&&open)f.focus({preventScroll:true})}
  choose();
- const s=$('save'),off=!dirty()||!picks.length;s.textContent=sent?'Submit changes':'Submit my votes';s.hidden=$('vbox').hidden=$('how').hidden=locked;$('change').hidden=!locked;$('undo').hidden=!sent||locked;s.disabled=off||busy;$('vnote').hidden=true;
+ const s=$('save'),need=MIN-(BASE.length?picks.filter(i=>BY[i]):picks).length,off=!dirty()||need>0;s.textContent=need>0?`Add ${need} more to submit`:sent?'Submit changes':'Submit my votes';s.hidden=$('vbox').hidden=$('how').hidden=locked;$('change').hidden=!locked;$('undo').hidden=!sent||locked;s.disabled=off||busy;$('vnote').hidden=true;
 }
 function choose(){const q=$('pq').value.trim(),n=q.toLowerCase(),m=CAT.filter(l=>!n||(l.name+' '+l.region).toLowerCase().includes(n));
  $('plist').innerHTML=m.map(l=>{const k=picks.indexOf(l.id);return`<button class="p add-row" data-add="${esc(l.id)}" aria-pressed="${k>=0}"><span>${esc(l.name)}<small>${esc(l.region)}</small></span><span class="add" aria-pressed="${k>=0}" style="flex:none"><i>${k>=0?k+1:'+'}</i></span></button>`}).join('')||(BASE.length?'<p>Nothing on the list matches that.</p>':'');
@@ -396,7 +398,7 @@ function showWho(k){const b=who;who=k;results();if(innerWidth>=880)$('panel').sc
 function results(){
  const bs=Object.entries(ballots).filter(([,b])=>Array.isArray(b?.picks)&&b.picks.length),vt={},nameOf=b=>String(b.name||'').trim().slice(0,60),lines=b=>[...new Set(b.picks)].filter(i=>BY[i]).slice(0,10);
  const one=who&&bs.find(([k])=>k===who);if(who&&loaded&&!one)who=null;$('all').hidden=!!one;$('one').hidden=!one;
- if(one){const p=lines(one[1]),n=nameOf(one[1]);$('oneh').textContent=n?`${n}'s top 10`:'A voter\'s top 10';$('onel').innerHTML=p.map((id,i)=>`<li><span class="n">${i+1}</span><button data-go="${esc(id)}">${esc(BY[id].name)}<small class="mute">${esc(BY[id].region)}</small></button></li>`).join('')}
+ if(one){const p=lines(one[1]),n=nameOf(one[1]);$('oneh').textContent=n?`${n}'s top ${p.length}`:`A voter's top ${p.length}`;$('onel').innerHTML=p.map((id,i)=>`<li><span class="n">${i+1}</span><button data-go="${esc(id)}">${esc(BY[id].name)}<small class="mute">${esc(BY[id].region)}</small></button></li>`).join('')}
  const by={};for(const[k,b]of bs)for(const id of lines(b)){vt[id]=(vt[id]||0)+1;(by[id]??=[]).push([nameOf(b),k])}
  const voters=id=>by[id].sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])).map(([n,k])=>`<button type="button" data-who="${esc(k)}">${esc(n||'No name')}</button>`).join('');
  const rows=Object.keys(vt).sort((a,b)=>vt[b]-vt[a]||BY[a].name.localeCompare(BY[b].name)),mx=vt[rows[0]]||1,rk=id=>rows.findIndex(r=>vt[r]===vt[id])+1,lead=rows.filter(r=>vt[r]===mx).length;
