@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Alaska’s favorite ski line</title>
-<meta name="description" content="Map of classic Alaska ski lines with trip reports. Pick your top 10 and see how everyone voted.">
-<meta property="og:title" content="Alaska’s favorite ski line"><meta property="og:description" content="Browse the map, pick your top 10, add what's missing."><meta property="og:type" content="website"><meta property="og:url" content="https://bamericus.github.io/ak-ski-classics/"><meta property="og:image" content="https://bamericus.github.io/ak-ski-classics/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Map of classic Alaska ski lines with trip reports. Pick your favorites and see how everyone voted.">
+<meta property="og:title" content="Alaska’s favorite ski line"><meta property="og:description" content="Browse the map, pick your favorites, add what's missing."><meta property="og:type" content="website"><meta property="og:url" content="https://bamericus.github.io/ak-ski-classics/"><meta property="og:image" content="https://bamericus.github.io/ak-ski-classics/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f5a6e'/%3E%3Cpath d='M4 26 14 8l5 8 3-4 7 14z' fill='%23fff'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
@@ -106,7 +106,7 @@ textarea.in{min-height:110px}
 .rep{display:grid;gap:10px;margin:6px 0 10px}.acts{display:flex;flex-wrap:wrap;gap:4px 18px}.acts button{border:0;background:none;padding:6px 0;text-decoration:underline;color:light-dark(#0b6079,#7fd0e4)}
 </style>
 <section id="panel" aria-label="Lines and votes">
- <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My top 10 <b id="cnt">0</b></button><button role="tab" data-t="res">Poll results</button><button role="tab" data-t="about">About</button></nav>
+ <nav role="tablist"><button role="tab" data-t="lines">Lines</button><button role="tab" data-t="mine">My favorites <b id="cnt">0</b></button><button role="tab" data-t="res">Poll results</button><button role="tab" data-t="about">About</button></nav>
  <div class="tab" id="t-lines"><div class="find"><input class="in" id="q" type="search" placeholder="Search lines" aria-label="Search lines"></div><div id="list"><p class="mute">Loading lines…</p></div><button class="btn" id="newline" type="button" style="margin-top:20px">Not listed? Add a new line</button><div id="addhost" hidden></div>
   <p class="sm mute" style="margin-top:28px">Shoreline: GSHHG. Topo layer: USGS The National Map. Slope angle: calculated from Alaska IFSAR 5 m elevation data, State of Alaska and USGS. Satellite: Maxar Products, Dynamic Mosaic &copy; 2020 Maxar Technologies Inc., Alaska Geospatial Office, USGS. Slope shading can miss small steep features. Peak positions: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Topo lines and shading were produced using Copernicus WorldDEM-90 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></div>
 <style>
@@ -140,7 +140,7 @@ label{display:grid;gap:4px;font-weight:600}label .sm{font-weight:400}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
- <div class="tab" id="t-mine" hidden><h2>My top 10</h2><p class="mute" id="how">Pick 3 to 10 lines. Tap + to search the list or add a line that's missing.</p><ul id="top"></ul>
+ <div class="tab" id="t-mine" hidden><h2>My favorites</h2><p class="mute" id="how">Pick 3 to 10 lines. Tap + to search the list or add a line that's missing.</p><ul id="top"></ul>
   <div id="chooser" hidden><div id="finder"><input class="in" id="pq" type="search" placeholder="Search all lines" aria-label="Search all lines to add"><button class="btn" id="newbtn" type="button">Not listed? Add a new line</button><div id="plist"></div></div>
   <div id="addbox" hidden><div class="bar" style="justify-content:space-between"><h2 id="addh" style="margin:0">Add a new line</h2><button class="btn" id="closeadd" type="button">Close</button></div><form id="f" novalidate>
    <label>Line name<input class="in" id="f-name" maxlength="80"></label>
@@ -151,7 +151,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}
    <div class="bar"><button class="btn go" id="send">Submit</button></div><p class="msg" id="smsg" role="status"></p></form></div></div><p class="msg" id="done" role="status"></p>
   <label id="vbox" style="margin-bottom:14px">Your name<span class="sm mute">Optional. Shown with your votes.</span><input class="in" id="vname" maxlength="40" autocomplete="name"></label><div class="bar"><button class="btn go" id="save" type="button">Submit my votes</button><button class="btn" id="change" type="button" hidden>Change my ballot</button><button class="btn" id="undo" type="button" hidden>Cancel</button></div><p class="msg" id="mmsg" role="status"></p><p class="sm mute" id="vnote" style="margin-top:10px"></p>
   </div>
- <div class="tab" id="t-res" hidden><div id="one" hidden><button class="btn" type="button" data-back="1">Back to results</button><h2 id="oneh" style="margin-top:18px"></h2><ul id="onel"></ul></div><div id="all"><h2 id="rh" tabindex="-1" style="outline:0">Results</h2><p class="mute" id="rs"></p><div id="rl" style="margin-top:12px"></div><p class="sm mute" id="rt" style="margin-top:10px"></p><h2 id="vh" style="margin-top:36px">Individual top 10</h2><div id="vl"></div></div></div>
+ <div class="tab" id="t-res" hidden><div id="one" hidden><button class="btn" type="button" data-back="1">Back to results</button><h2 id="oneh" style="margin-top:18px"></h2><ul id="onel"></ul></div><div id="all"><h2 id="rh" tabindex="-1" style="outline:0">Results</h2><p class="mute" id="rs"></p><div id="rl" style="margin-top:12px"></div><p class="sm mute" id="rt" style="margin-top:10px"></p><h2 id="vh" style="margin-top:36px">Individual lists</h2><div id="vl"></div></div></div>
  <div class="tab" id="t-about" hidden><h2>How to use this page</h2><ul style="margin:6px 0 0;padding-left:20px;display:grid;gap:8px"><li>Click an orange dot or a name in the list to see who nominated a line and read trip reports. Numbered dots are several lines close together.</li><li><b>Please only vote for lines you’ve skied.</b></li><li>Is your favorite line missing? Right-click the map, or use the button at the bottom of the Lines tab.</li></ul>
   <h2 style="margin-top:36px">What is a Classic?</h2><p>In <i>Fifty Classic Climbs of North America</i>, Roper and Steck (1979) defined Classics as meeting the following criteria:</p><ol style="margin:6px 0 0;padding-left:24px"><li>appear striking from afar,</li><li>have a noteworthy history, and</li><li>offer climbing/skiing of excellent quality.</li></ol>
   <p style="margin-top:20px">This website was made by Ben Americus, inspired by a great <a href="https://www.facebook.com/groups/583971298332539/permalink/2255306161199036/" target="_blank" rel="noopener">2019 Facebook thread</a>.</p>
@@ -331,7 +331,7 @@ function list(){
  const q=$('q').value.trim().toLowerCase(),show=CAT.filter(l=>!q||(l.name+' '+l.region+' '+(l.aka||[]).join(' ')).toLowerCase().includes(q));let h='',r='';
  for(const l of show){if(l.region!==r){r=l.region;h+=`<h3>${esc(r)}</h3>`}
   const k=picks.indexOf(l.id),bits=l.at?[]:['needs a pin'];
-  h+=`<div class="row" id="r-${esc(l.id)}"><div><button class="nm" data-sel="${esc(l.id)}" aria-expanded="${l.id===sel}">${esc(l.name)}${bits.length?`<small>${bits.join(', ')}</small>`:''}</button><button class="add" data-add="${esc(l.id)}" aria-pressed="${k>=0}" aria-label="${k>=0?'Remove '+esc(l.name)+' from':'Add '+esc(l.name)+' to'} my top 10"><i>${k>=0?k+1:'+'}</i></button></div>${l.id===sel?card(l):''}</div>`}
+  h+=`<div class="row" id="r-${esc(l.id)}"><div><button class="nm" data-sel="${esc(l.id)}" aria-expanded="${l.id===sel}">${esc(l.name)}${bits.length?`<small>${bits.join(', ')}</small>`:''}</button><button class="add" data-add="${esc(l.id)}" aria-pressed="${k>=0}" aria-label="${k>=0?'Remove '+esc(l.name)+' from':'Add '+esc(l.name)+' to'} my favorites"><i>${k>=0?k+1:'+'}</i></button></div>${l.id===sel?card(l):''}</div>`}
  $('newline').textContent=newLabel($('q').value.trim(),show.length);
  const f=document.activeElement,at=f?.id==='r-url'?f.selectionStart:-1;$('list').innerHTML=h||'<p class="mute" style="margin-top:16px">No lines match.</p>';if(at>=0){$('r-url')?.focus({preventScroll:true});$('r-url')?.setSelectionRange?.(at,at)}
 }
@@ -398,14 +398,14 @@ function showWho(k){const b=who;who=k;results();if(innerWidth>=880)$('panel').sc
 function results(){
  const bs=Object.entries(ballots).filter(([,b])=>Array.isArray(b?.picks)&&b.picks.length),vt={},nameOf=b=>String(b.name||'').trim().slice(0,60),lines=b=>[...new Set(b.picks)].filter(i=>BY[i]).slice(0,10);
  const one=who&&bs.find(([k])=>k===who);if(who&&loaded&&!one)who=null;$('all').hidden=!!one;$('one').hidden=!one;
- if(one){const p=lines(one[1]),n=nameOf(one[1]);$('oneh').textContent=n?`${n}'s top ${p.length}`:`A voter's top ${p.length}`;$('onel').innerHTML=p.map((id,i)=>`<li><span class="n">${i+1}</span><button data-go="${esc(id)}">${esc(BY[id].name)}<small class="mute">${esc(BY[id].region)}</small></button></li>`).join('')}
+ if(one){const p=lines(one[1]),n=nameOf(one[1]);$('oneh').textContent=n?`${n}'s favorites`:'A voter\'s favorites';$('onel').innerHTML=p.map((id,i)=>`<li><span class="n">${i+1}</span><button data-go="${esc(id)}">${esc(BY[id].name)}<small class="mute">${esc(BY[id].region)}</small></button></li>`).join('')}
  const by={};for(const[k,b]of bs)for(const id of lines(b)){vt[id]=(vt[id]||0)+1;(by[id]??=[]).push([nameOf(b),k])}
  const voters=id=>by[id].sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0])).map(([n,k])=>`<button type="button" data-who="${esc(k)}">${esc(n||'No name')}</button>`).join('');
  const rows=Object.keys(vt).sort((a,b)=>vt[b]-vt[a]||BY[a].name.localeCompare(BY[b].name)),mx=vt[rows[0]]||1,rk=id=>rows.findIndex(r=>vt[r]===vt[id])+1,lead=rows.filter(r=>vt[r]===mx).length;
  // the header finishes the title with the current leader, and follows the votes
- const top=rows.slice(0,lead).map(id=>BY[id].name),sub=!loaded?'is':!rows.length?'is up to you. Pick your top 10.':lead===1?`is ${top[0]}`:lead<=3?`is a ${lead}-way tie: ${names(top)}`:`is a ${lead}-way tie. Vote to break it.`;if($('sub').textContent!==sub)$('sub').textContent=sub;
+ const top=rows.slice(0,lead).map(id=>BY[id].name),sub=!loaded?'is':!rows.length?'is up to you. Pick your favorites.':lead===1?`is ${top[0]}`:lead<=3?`is a ${lead}-way tie: ${names(top)}`:`is a ${lead}-way tie. Vote to break it.`;if($('sub').textContent!==sub)$('sub').textContent=sub;
  $('rh').textContent=!rows.length?'No votes yet':lead>1?`${lead} lines are tied for the lead`:BY[rows[0]].name+' leads';
- $('rs').textContent=rows.length?plural(bs.length,'ballot')+' so far.':!loaded?'Loading votes…':failed?'The votes didn\'t load. Reload the page to try again.':'Results appear here as soon as someone submits a top 10.';
+ $('rs').textContent=rows.length?plural(bs.length,'ballot')+' so far.':!loaded?'Loading votes…':failed?'The votes didn\'t load. Reload the page to try again.':'Results appear here as soon as someone submits a list.';
  const cut=rows.slice(10).filter(id=>rk(id)<=10).length;$('rt').hidden=!cut;$('rt').textContent=cut?`${plural(cut,'more line')} ${cut>1?'are':'is'} tied for number ${rk(rows[9])}. Ties are listed alphabetically.`:'';
  $('rl').innerHTML=rows.slice(0,10).map(id=>`<div class="r top"><p><button data-go="${esc(id)}">${rk(id)}. ${esc(BY[id].name)}</button><span class="vt"><button type="button" class="sm mute" aria-label="${plural(vt[id],'vote')} for ${esc(BY[id].name)}. Voters are listed next.">${plural(vt[id],'vote')}</button><span class="tip sm">${voters(id)}</span></span></p><div class="t"><i style="width:${vt[id]/mx*100}%"></i></div></div>`).join('');
  // every ballot, by name; ballots without a name go last
@@ -428,7 +428,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const m=$('smsg'),name=tidy($('f-na
  for(const i of['f-name','f-url','f-loc','f-why'])$(i).value='';m.textContent=$('locmsg').textContent='';
  const id=BY[it.id]?it.id:CAT.find(l=>norm(l.name)===norm(name))?.id;closeAdd();if(!id)return;
  if(lines){$('q').value='';show('lines');sel=null;pick(id);added=id;list();toRow(id)}
- else{const room=picks.length<10&&!picks.includes(id);if(room)picks.push(id);changed();$('done').textContent=name+(room?' is on the page and in your top 10. Submit your votes to count it.':' is on the page. Your top 10 is full, so remove a pick to vote for it.')}};
+ else{const room=picks.length<10&&!picks.includes(id);if(room)picks.push(id);changed();$('done').textContent=name+(room?' is on the page and in your favorites. Submit your votes to count it.':' is on the page. Your list is full, so remove a pick to vote for it.')}};
 const removeAdd=id=>{adds=adds.filter(a=>a.id!==id);picks=picks.filter(p=>p!==id);keepAdds();changed()};
 // a report is added inside the line's own details, on the Lines tab
 async function sendReport(){const u=rep.url.trim(),id=rep.id,say=t=>{if(rep?.id===id){rep.msg=t;list()}};if(!u||!okUrl(u))return say(u?'The link needs to start with https://':'Paste a link to the report.');
